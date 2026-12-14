@@ -25,6 +25,9 @@ CHARS = {
     # Neide: bodies MAHdtRS90B4 (0 sitting gossip hand, 1 standing with phone); teal blouse -> strict key
     'neide': dict(bodies='neide_bodies.png', ref='neide_ref.png', stand=1, n=2, strict_key=True,
                   shirt=lambda c: (c[..., 0] < 80) & (c[..., 1] > 55) & (c[..., 1] < 140) & (c[..., 2] > 50) & (c[..., 2] < 140) & (c[..., 1] - c[..., 0] > 25)),
+    # Jorge: bodies MAHdtYCb26M (0 sitting + skewer, 1 standing + skewer, hand on chest); blue floral shirt test
+    'jorge': dict(bodies='jorge_bodies.png', ref='jorge_ref.png', stand=1, n=2, thicken=1,
+                  shirt=lambda c: (c[..., 2] > 110) & (c[..., 2] - c[..., 0] > 45) & (c[..., 1] > 70)),
     'marcao': dict(bodies='marcao_bodies.png', ref='marcao_ref.png', stand=2, strict_key=True, thicken=1, crew=True,
                    shirt=lambda c: (c[..., 0] < 70) & (c[..., 1] > 60) & (c[..., 1] < 130) & (c[..., 2] < 90) & (c[..., 1] - c[..., 0] > 35)),
 }
@@ -62,6 +65,11 @@ def setup(name):
     clean = []
     for b in bodies:
         b = b.copy(); s, t, _ = shirt_top(b, cf['shirt'])
+        rowx = np.nonzero(b[s + 3, :, 3] > 128)[0]
+        if len(rowx):
+            ccx = (rowx.min() + rowx.max()) / 2; w8 = int(0.12 * b.shape[1])
+            colm = (b[:, max(0, int(ccx) - w8):int(ccx) + w8, 3] > 128).any(1)
+            t = int(np.nonzero(colm)[0].min())          # top of the neckline, ignoring props held up beside it
         # the body's own neck: skin connected to the top, within the collar area
         top = np.zeros(b.shape[:2], bool); top[:s + 45] = True
         sk = skin(b[..., :3]) & (b[..., 3] > 128) & top

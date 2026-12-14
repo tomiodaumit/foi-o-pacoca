@@ -24,12 +24,15 @@ CHARS = {
     # Neide: ref MAHdtaIYc-M, heads MAHdtXAVsMM (outlines already 6 px)
     'neide': dict(heads='neide_heads.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3,
                   thicken=1, expr=['neutral', 'suspicious', 'shocked', 'smug'], rows=2),
+    # Jorge: ref MAHdtWs5Sb8, heads MAHdtT6XIik: mouth goes in the bare patch inside the goatee, goatee in front
+    'jorge': dict(heads='jorge_heads.png', mouths='marcao_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=16,
+                  thicken=1, head_thicken=1, goatee=True, nose_pick='top', expr=['neutral', 'offended', 'shocked', 'smug'], rows=2),
     'marcao': dict(heads='marcao_heads.png', mouths='marcao_mouths.png', mouth_w=1.9, mouth_dy=0.45, patch_erode=16,
                    thicken=1, head_thicken=1, mustache=True),
 }
 
 
-def nose(h):
+def nose(h, pick='centre'):
     """enclosed skin-coloured blob, centred, in the lower middle of the face (not the eyes: they are white)"""
     H, W = h.shape[:2]
     dark = (h[..., :3].max(2) < 70) & (h[..., 3] > 200)
@@ -43,7 +46,10 @@ def nose(h):
         if a < 150 or a > 0.02 * H * W: continue
         cx, cy = xs.mean(), ys.mean()
         if abs(cx - W / 2) > 0.12 * W or not (0.45 * H < cy < 0.8 * H): continue
-        if best is None or abs(cx - W / 2) < abs(best[0] - W / 2): best = (cx, ys.min(), ys.max(), xs.max() - xs.min() + 1)
+        cand = (cx, ys.min(), ys.max(), xs.max() - xs.min() + 1)
+        if best is None: best = cand
+        elif pick == 'top' and cand[1] < best[1]: best = cand          # Jorge: the bare patch in the goatee is lower
+        elif pick == 'centre' and abs(cx - W / 2) < abs(best[0] - W / 2): best = cand
     assert best, 'nose not found'
     # include the outline: grow by the line thickness
     return best[0], best[1] - 3, best[2] + 3, best[3] + 6
@@ -88,6 +94,28 @@ def mustache(h, nbot, nx):
     return m, best[2]
 
 
+def goatee(h, nbot, nx):
+    """grey beard ring under the nose and the bare skin patch inside it"""
+    c = h[..., :3]; W = h.shape[1]
+    grey = (c.max(2) - c.min(2) < 30) & (c.max(2) > 70) & (c.max(2) < 180) & (h[..., 3] > 200)
+    lab, k = ndi.label(ndi.binary_closing(grey, iterations=2)); best = None
+    for i in range(1, k + 1):
+        ys, xs = np.nonzero(lab == i)
+        if ys.min() < nbot - 15 or abs(xs.mean() - nx) > 0.15 * W: continue
+        if best is None or len(ys) > best[0]: best = (len(ys), i)
+    assert best, 'goatee not found'
+    g = lab == best[1]
+    patch = ndi.binary_fill_holes(g) & ~g
+    patch = ndi.binary_opening(patch, iterations=2)
+    pl, pk = ndi.label(patch); sz = ndi.sum(patch, pl, range(1, pk + 1)); patch = pl == (1 + int(np.argmax(sz)))
+    ys, xs = np.nonzero(patch)
+    beard = ndi.binary_dilation(g, iterations=2) & ~patch
+    # the beard's dark outline belongs to it too
+    dark = (c.max(2) < 70) & (h[..., 3] > 200)
+    beard |= dark & ndi.binary_dilation(g, iterations=5) & ~ndi.binary_erosion(patch, iterations=1)
+    return beard, (ys.min() + ys.max()) / 2, xs.max() - xs.min()
+
+
 def thicken_lines(h, px):
     d = (h[..., :3].max(2) < 70) & (h[..., 3] > 200)
     g = ndi.binary_dilation(d, iterations=px) & ~d & (h[..., 3] > 128)
@@ -106,10 +134,13 @@ def build(name):
     meta, rows = {}, []
     for i, (e, h) in enumerate(zip(ex, heads)):
         Image.fromarray(h.clip(0, 255).astype(np.uint8)).save(f'{K3}{name}_head_{i}.png')
-        nx, ntop, nbot, nw = nose(h)
+        nx, ntop, nbot, nw = nose(h, cf.get('nose_pick', 'centre'))
         sc = cf['mouth_w'] * nw / lineA
         cy = nbot + cf['mouth_dy'] * (nbot - ntop)
         must = None
+        if cf.get('goatee'):
+            must, pcy, pw = goatee(h, nbot, nx)
+            cy = pcy; sc = 0.8 * pw / lineA                     # mouth sized to the bare patch, beard drawn in front
         if cf.get('mustache'):
             must, mb = mustache(h, nbot, nx)
             cy = mb + cf['mouth_dy'] * (nbot - ntop)            # mouth line just under the mustache
