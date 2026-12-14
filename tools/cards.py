@@ -94,7 +94,15 @@ def tag(name, who, line):
     save(s, name)
 
 
+def bug(name):
+    """small 'FOI O PAÇOCA' logo for the top of every frame, clear of the Shorts/Reels top icons"""
+    s, cr = surface()
+    text(cr, 'FOI O PAÇOCA', W / 2, 205, 62, PAL['fill'], outline=(12, PAL['line']), font=FONT[0], shadow=(0, 5, PAL['line']))
+    save(s, name)
+
+
 if __name__ == '__main__':
+    bug('bug.png')
     card('title_ep1.png', 'public/kit2/talk_pac3f0_smug_X.png', 'O Pudim Sumiu', body=True)
     card('end.png', 'public/kit2/talk_pac3h_smug_X.png', 'Segue pro próximo!')
     tag('tag_pacoca.png', 'PAÇOCA', 'O único inocente da casa')

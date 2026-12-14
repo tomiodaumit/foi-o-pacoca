@@ -126,6 +126,8 @@ def run(scene, out_path):
         if k > 0 and shots[k].get('trans') == 'dissolve' and t - shots[k]['t0'] < 0.2:
             prev = render_shot(shots[k - 1], t, set_img); u = (t - shots[k]['t0']) / 0.2
             fr = cv2.addWeighted(prev, 1 - u, fr, u, 0)
+        if scene.get('bug'):                # small show logo on every frame (scene key 'bug': full-frame rgba png)
+            draw(fr, img(scene['bug']), np.array([[1, 0, 0], [0, 1, 0]], np.float32))
         cv2.imwrite(f'/tmp/scene_frames/{i:05d}.jpg', fr, [cv2.IMWRITE_JPEG_QUALITY, 95])
     # audio: voices (clip segments) + room tone
     ins, filt, k = [], [], 0
@@ -133,7 +135,7 @@ def run(scene, out_path):
         ins += ['-i', path]
         trim = f'atrim={a}:{b},asetpts=PTS-STARTPTS,' if b else ''
         filt.append(f'[{k + 1}:a]{trim}volume={vol},adelay={int(at * 1000)}:all=1,apad[a{k}]'); k += 1
-    mix = ''.join(f'[a{j}]' for j in range(k)) + f'amix=inputs={k}:normalize=0:duration=longest,atrim=0:{T},afade=t=out:st={T - 0.8}:d=0.8[aout]'
+    mix = ''.join(f'[a{j}]' for j in range(k)) + f'amix=inputs={k}:normalize=0:duration=longest,atrim=0:{T},afade=t=out:st={T - scene.get("fade", 0.8)}:d={scene.get("fade", 0.8)}[aout]'
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', '/tmp/scene_frames/%05d.jpg'] + ins +
                    ['-filter_complex', ';'.join(filt) + ';' + mix, '-map', '0:v', '-map', '[aout]',
                     '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-tune', 'animation', '-pix_fmt', 'yuv420p',
