@@ -16,3 +16,15 @@ def resize(a, s):
     return np.asarray(im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS)).astype(np.float32)
 
 
+
+
+def key_strict(path, bg=(9, 247, 16)):
+    """green key for characters who WEAR green (Pai Marcão's t-shirt): only colours close to the bright #00FF00
+    screen become transparent; despill only on the soft edge, so a dark-green shirt keeps its colour."""
+    a = np.asarray(Image.open(path).convert('RGB')).astype(np.float32)
+    d = np.sqrt(((a - np.array(bg, np.float32)) ** 2).sum(2))
+    alpha = np.clip((d - 70) / 70, 0, 1)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    edge = alpha < 0.98
+    g = np.where(edge, np.minimum(g, np.maximum(r, b) + 10), g)
+    return np.dstack([r, g, b, alpha * 255])

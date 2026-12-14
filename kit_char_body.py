@@ -9,7 +9,7 @@ import json, sys, numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 from kit3_cut import key, parts
-from kit_pac_lib import over, resize
+from kit_pac_lib import over, resize, key_strict
 
 K2 = 'public/kit2/'; K3 = 'public/kit3/'; S = 'public/kit3/src/'
 EXPR = ['neutral', 'happy', 'scared', 'suspicious', 'sad', 'determined', 'angry', 'shocked', 'smug', 'embarrassed', 'unimpressed', 'excited']
@@ -17,6 +17,10 @@ VIS = 'ABCDEFGHX'
 CHARS = {
     # bodies Canva MAHdq3n_z-w: 0 sit, 1 point, 2 hands on hips, 3 shrug; ref MAHdqs0KIgk
     'mae': dict(bodies='mae_bodies.png', ref='mae_ref.png', stand=2, shirt=lambda c: (c[..., 0] > 220) & (c[..., 1] > 150) & (c[..., 1] < 200) & (c[..., 2] < 120)),
+    # bodies Canva MAHdtGn-ifs (0 sit, 1 pointing [redo pending: pointed at camera], 2 hands on hips, 3 shrug);
+    # ref MAHdtFADiXg. Dark-green t-shirt -> strict key; outlines thickened 1 px like his heads.
+    'marcao': dict(bodies='marcao_bodies.png', ref='marcao_ref.png', stand=2, strict_key=True, thicken=1, crew=True,
+                   shirt=lambda c: (c[..., 0] < 70) & (c[..., 1] > 60) & (c[..., 1] < 130) & (c[..., 2] < 90) & (c[..., 1] - c[..., 0] > 35)),
 }
 PAD = 460
 
@@ -34,13 +38,21 @@ def shirt_top(a, shirt, skip=0):
 
 def setup(name):
     cf = CHARS[name]
-    ref = parts(key(S + cf['ref']), 4, rows=1)[0]
+    K = key_strict if cf.get('strict_key') else key
+    ref = parts(K(S + cf['ref']), 4, rows=1)[0]
     rs, rt, rb = shirt_top(ref, cf['shirt'], skip=200)          # skip the orange scrunchie
     rm = ref[..., 3] > 128
     ref_head_w = max((np.nonzero(rm[y])[0].max() - np.nonzero(rm[y])[0].min()) for y in range(rt, rs - 40) if rm[y].any())
-    bodies = parts(key(S + cf['bodies']), 4, rows=1)
+    bodies = parts(K(S + cf['bodies']), 4, rows=1)
+    if cf.get('thicken'):
+        from kit_char import thicken_lines
+        bodies = [thicken_lines(b, cf['thicken']) for b in bodies]
     bs, bt, bb = shirt_top(bodies[cf['stand']], cf['shirt'])
     k = (bb - bs) / (rb - rs)                                   # body sheet px per reference px
+    # the character's skin colour, from the neutral head's lower face
+    h0 = np.asarray(Image.open(f'{K3}{name}_head_0.png').convert('RGBA')).astype(np.float32)
+    lo = h0[int(h0.shape[0] * 0.6):]; sk0 = skin(lo[..., :3]) | ((lo[..., 0] > 150) & (lo[..., 0] - lo[..., 2] > 40) & (lo[..., 3] > 250))
+    st_skin = np.median(lo[sk0][:, :3], 0)
     clean = []
     for b in bodies:
         b = b.copy(); s, t, _ = shirt_top(b, cf['shirt'])
@@ -59,14 +71,32 @@ def setup(name):
         # WITHOUT its neck and the neck's outline, drawn again over the head
         collar = b.copy(); band = np.zeros(b.shape[:2], bool); band[:s + 60] = True
         # back of the collar (the opening seen from the front): regions enclosed by outline whose top is at the
-        # very top of the body; they and their outline go BEHIND the head's neck, only the front flaps go on top
+        # very top of the body. Base layer: paint the opening with the character's skin (reads as the neck going
+        # down into the shirt). Collar layer = the WHOLE body except the opening and its outline, drawn over the head.
         enc = ndi.binary_fill_holes(dark | ~(b[..., 3] > 128)) & ~dark & band
         lab2, n2 = ndi.label(enc); back = np.zeros_like(enc)
         for i in range(1, n2 + 1):
             ys, xs = np.nonzero(lab2 == i)
             if ys.min() <= t + 12 and not (lab2 == i)[s + 50:].any(): back |= lab2 == i
-        back = ndi.binary_dilation(back, iterations=8) & band
-        collar[~band | neck | ring | back, 3] = 0
+        if cf.get('crew'):
+            # crew-neck collar (white ring): the opening = everything above the ring's top edge, inside its span.
+            # Base: paint it skin (the neck continues into the shirt). Collar layer: drop it, keep ring + shirt on top.
+            white = (b[..., :3].min(2) > 200) & (b[..., 3] > 128) & band
+            lw, nw_ = ndi.label(white)
+            if nw_:
+                big = 1 + int(np.argmax(ndi.sum(white, lw, range(1, nw_ + 1))))
+                rmask = lw == big; xs_r = np.nonzero(rmask.any(0))[0]
+                back = np.zeros_like(rmask)
+                for x in range(xs_r.min(), xs_r.max() + 1):
+                    ys_r = np.nonzero(rmask[:, x])[0]
+                    if len(ys_r): back[:ys_r.min(), x] = True
+                back &= b[..., 3] > 30
+            b[back, :3] = st_skin; b[back, 3] = 255
+            collar[back | neck, 3] = 0
+        else:
+            b[back, :3] = st_skin
+            backd = ndi.binary_dilation(back, iterations=8) & band
+            collar[neck | ring | backd, 3] = 0
         clean.append((b, s, collar))
     return dict(k=k, ref_head_w=ref_head_w, head_to_shirt=(rs - rt), bodies=clean)
 
