@@ -21,6 +21,9 @@ CHARS = {
     # rotating cast (light puppet): 4 heads (2x2), shared mouth sheet. Dirce: ref MAHdtYYabD4, heads MAHdtbtMPTM
     'dirce': dict(heads='dirce_heads.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3,
                   thicken=1, head_thicken=1, expr=['neutral', 'suspicious', 'shocked', 'smug'], rows=2),
+    # Neide: ref MAHdtaIYc-M, heads MAHdtXAVsMM (outlines already 6 px)
+    'neide': dict(heads='neide_heads.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3,
+                  thicken=1, expr=['neutral', 'suspicious', 'shocked', 'smug'], rows=2),
     'marcao': dict(heads='marcao_heads.png', mouths='marcao_mouths.png', mouth_w=1.9, mouth_dy=0.45, patch_erode=16,
                    thicken=1, head_thicken=1, mustache=True),
 }

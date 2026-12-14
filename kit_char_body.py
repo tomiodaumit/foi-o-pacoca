@@ -22,6 +22,9 @@ CHARS = {
     # Dirce: bodies MAHdtcDFjEs (0 standing hands clasped, 1 sitting hands in lap); lilac cardigan = 'shirt' test
     'dirce': dict(bodies='dirce_bodies.png', ref='dirce_ref.png', stand=0, n=2, thicken=1, head_front=24, head_dy=-22,
                   shirt=lambda c: (c[..., 0] > 140) & (c[..., 0] < 215) & (c[..., 2] > 170) & (c[..., 2] - c[..., 1] > 25)),
+    # Neide: bodies MAHdtRS90B4 (0 sitting gossip hand, 1 standing with phone); teal blouse -> strict key
+    'neide': dict(bodies='neide_bodies.png', ref='neide_ref.png', stand=1, n=2, strict_key=True,
+                  shirt=lambda c: (c[..., 0] < 80) & (c[..., 1] > 55) & (c[..., 1] < 140) & (c[..., 2] > 50) & (c[..., 2] < 140) & (c[..., 1] - c[..., 0] > 25)),
     'marcao': dict(bodies='marcao_bodies.png', ref='marcao_ref.png', stand=2, strict_key=True, thicken=1, crew=True,
                    shirt=lambda c: (c[..., 0] < 70) & (c[..., 1] > 60) & (c[..., 1] < 130) & (c[..., 2] < 90) & (c[..., 1] - c[..., 0] > 35)),
 }
@@ -81,9 +84,13 @@ def setup(name):
         # down into the shirt). Collar layer = the WHOLE body except the opening and its outline, drawn over the head.
         enc = ndi.binary_fill_holes(dark | ~(b[..., 3] > 128)) & ~dark & band
         lab2, n2 = ndi.label(enc); back = np.zeros_like(enc)
+        top_row = np.nonzero(b[t + 2, :, 3] > 128)[0]
+        ncx = (top_row.min() + top_row.max()) / 2 if len(top_row) else b.shape[1] / 2
         for i in range(1, n2 + 1):
             ys, xs = np.nonzero(lab2 == i)
-            if ys.min() <= t + 12 and not (lab2 == i)[s + 50:].any(): back |= lab2 == i
+            # only the opening itself: touches the top, stays shallow, and sits centred on the neck (not a collar flap)
+            if ys.min() <= t + 12 and not (lab2 == i)[s + 50:].any() and abs(xs.mean() - ncx) < 0.12 * b.shape[1]:
+                back |= lab2 == i
         if cf.get('crew'):
             # crew-neck collar (white ring): the opening = everything above the ring's top edge, inside its span.
             # Base: paint it skin (the neck continues into the shirt). Collar layer: drop it, keep ring + shirt on top.
