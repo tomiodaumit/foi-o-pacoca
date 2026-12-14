@@ -18,7 +18,7 @@ CHARS = {
     # bodies Canva MAHdq3n_z-w: 0 sit, 1 point, 2 hands on hips, 3 shrug; ref MAHdqs0KIgk
     'mae': dict(bodies='mae_bodies.png', ref='mae_ref.png', stand=2, shirt=lambda c: (c[..., 0] > 220) & (c[..., 1] > 150) & (c[..., 1] < 200) & (c[..., 2] < 120)),
 }
-PAD = 300
+PAD = 460
 
 
 def skin(c):
