@@ -16,11 +16,11 @@ def scene():
     KIT, SOFA = S + 'set_kitchen.png', S + 'set_sofa.png'
     # ---- staging (world px on the 944x1680 vertical sets)
     # kitchen: Dirce on the floor in front of the open fridge (fridge door x 0-435, plate on the shelf at ~(290,585))
-    d_fridge = Char('dirce', 0, 'shocked', 600, 1560, 930, shadow=(330, 30))
+    d_fridge = Char('dirce', 0, 'shocked', 545, 1160, 800, shadow=(290, 26))   # right beside the open fridge door
     # sofa: Davi sits on the middle cushion (seat top ~1185), legs dangle; Dirce stands on the floor in front-left,
     # so Davi's pointing arm (pose 0) is hidden behind her until she leaves the shot; Paçoca lies on the floor far left
     DV = (625, 1395, 640)
-    davi_inn = Char('davi', 0, 'innocent', *DV, shadow=(240, 22))
+    davi_inn = Char('davi', 2, 'innocent', *DV, shadow=(240, 22))      # pose 2: hands on knees (no pointing)
     davi_shk = Char('davi', 0, 'shocked', *DV, shadow=(240, 22))
     DS = (405, 1665, 1010)
     d_neu = Char('dirce', 0, 'neutral', *DS, shadow=(340, 32))
@@ -32,11 +32,12 @@ def scene():
     pac_c = Char('pac', 0, 'neutral', 472, 1203, 400, shadow=(260, 26))
     pac_c_un = Char('pac', 0, 'unimpressed', 472, 1203, 400, shadow=(260, 26))
     pac_c_sm = Char('pac', 0, 'smug', 472, 1203, 400, shadow=(260, 26))
-    # reveal: Davi at the open fridge with the caramel fork
-    davi_fork = Char('davi', 1, 'shocked', 560, 1530, 760, shadow=(260, 26))
-    # button: Dirce sits on the right cushion, Paçoca sits on the left cushion
-    d_sit = Char('dirce', 1, 'smug', 690, 1300, 690, shadow=(300, 26))
-    pac_b = Char('pac', 0, 'unimpressed', 200, 1203, 400, shadow=(260, 26))
+    # reveal: a whole drawn scene (Canva MAHdt4IZFH4): Davi beside the open fridge, fork in his mouth, cheeks full
+    EAT = S + 'scene_davi_eating.png'
+    # button: Dirce sits on the right cushion and holds a biscuit out to Paçoca on the left cushion
+    DSX, DSY, DSH = 575, 1330, 690   # biscuit lands just in front of Paçoca's snout
+    d_sit = Char('dirce', 2, 'smug', DSX, DSY, DSH, shadow=(300, 26))      # pose 2: offering a biscuit frame-left
+    pac_b = Char('pac', 0, 'unimpressed', 262, 1203, 400, shadow=(260, 26))
 
     def head(c, f=0.86, dx=0, dy=0, z=2.0):
         x, y = c.head_world(f); return (x + dx, y + dy, z)
@@ -49,7 +50,7 @@ def scene():
         return (ch, key, at, 0.0, L[key])
 
     # 1 hook: kitchen, Dirce finds the empty plate. Snap zoom on "MEU"
-    a = 0.25; shots.append(dict(t0=0, t1=a + L['EP1-D01'] + 0.5, set=KIT, cam=(470, 1060, 1.12), push=0.06,
+    a = 0.25; shots.append(dict(t0=0, t1=a + L['EP1-D01'] + 0.5, set=KIT, cam=(420, 820, 1.25), push=0.06,
                                 snap=(a + 1.45, 1.18), chars=[d_fridge], talk=[line(d_fridge, 'EP1-D01', a)]))
     audio.append((P + 'gasp.wav', a + L['EP1-D01'] + 0.05, 0, None, 0.45))
     t = shots[-1]['t1']
@@ -98,11 +99,11 @@ def scene():
     audio.append((P + 'laugh_small.wav', a + L['EP1-P07'] + 0.05, 0, None, 0.55))
     t = shots[-1]['t1']
     # 10 reveal: Davi at the fridge licking the fork, freezes
-    shots.append(dict(t0=t, t1=t + 2.3, set=KIT, cam=head(davi_fork, 0.72, dx=-60, dy=170, z=1.45), trans='dissolve',
-                      snap=(1.0, 1.15), chars=[davi_fork]))
-    audio.append(('public/audio/sfx/sfx_lick.wav', t + 0.15, 0, 0.9, 0.5))
-    audio.append((P + 'gasp.wav', t + 1.0, 0, None, 0.5))
-    t += 2.3
+    shots.append(dict(t0=t, t1=t + 2.6, set=EAT, cam=(440, 820, 1.3), trans='dissolve', push=0.08,
+                      snap=(1.2, 1.18), chars=[]))
+    audio.append(('public/audio/sfx/sfx_lick.wav', t + 0.1, 0, 1.0, 0.5))
+    audio.append((P + 'gasp.wav', t + 1.2, 0, None, 0.5))
+    t += 2.6
     # 11 Paçoca: "Foi o Davi."
     a = t + 0.4
     shots.append(dict(t0=t, t1=a + L['EP1-P08'] + 1.3, set=SOFA, cam=CU, trans='dissolve', push=0.05,
@@ -128,6 +129,6 @@ def scene():
     audio.append(('public/audio/music/music_pacoca.wav', 0, 0, t, 0.11))
     for sh in shots:
         if 'set' in sh:
-            amb = 'amb_kitchen.wav' if sh['set'] == KIT else 'amb_living.wav'
+            amb = 'amb_kitchen.wav' if sh['set'] in (KIT, EAT) else 'amb_living.wav'
             audio.append(('public/audio/amb/' + amb, sh['t0'], 0, sh['t1'] - sh['t0'], 0.3))
     return dict(set=None, shots=shots, audio=audio)

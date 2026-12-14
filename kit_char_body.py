@@ -19,8 +19,8 @@ CHARS = {
     'mae': dict(bodies='mae_bodies.png', ref='mae_ref.png', stand=2, shirt=lambda c: (c[..., 0] > 220) & (c[..., 1] > 150) & (c[..., 1] < 200) & (c[..., 2] < 120)),
     # bodies Canva MAHdtGn-ifs (0 sit, 1 pointing [redo pending: pointed at camera], 2 hands on hips, 3 shrug);
     # ref MAHdtFADiXg. Dark-green t-shirt -> strict key; outlines thickened 1 px like his heads.
-    # Dirce: bodies MAHdtcDFjEs (0 standing hands clasped, 1 sitting hands in lap); lilac cardigan = 'shirt' test
-    'dirce': dict(bodies='dirce_bodies.png', ref='dirce_ref.png', stand=0, n=2, thicken=1, head_front=24, head_dy=-22,
+    # Dirce: bodies MAHdtcDFjEs (0 standing hands clasped, 1 sitting hands in lap) + MAHdt8H5a-I (2 sitting, offering a biscuit frame-left) -> dirce_bodies3.png; lilac cardigan = 'shirt' test
+    'dirce': dict(bodies='dirce_bodies3.png', ref='dirce_ref.png', stand=0, n=3, thicken=1, head_front=24, head_dy=-22,
                   shirt=lambda c: (c[..., 0] > 140) & (c[..., 0] < 215) & (c[..., 2] > 170) & (c[..., 2] - c[..., 1] > 25)),
     # Neide: bodies MAHdtRS90B4 (0 sitting gossip hand, 1 standing with phone); teal blouse -> strict key
     'neide': dict(bodies='neide_bodies.png', ref='neide_ref.png', stand=1, n=2, strict_key=True,
@@ -32,8 +32,8 @@ CHARS = {
     # solid run of black (hair outlines are thin); head sized by HEIGHT (her long hair makes width useless)
     'bia': dict(bodies='bia_bodies.png', ref='bia_ref.png', stand=1, n=2, thicken=1, shirt_run=90, fit='height', ref_chin=199,
                 shirt=lambda c: c.max(2) < 45),
-    # Davi: bodies MAHdtsPxMBc (0 sitting pointing frame-left, 1 standing with the caramel fork); dark-green shirt
-    'davi': dict(bodies='davi_bodies.png', ref='davi_ref.png', stand=1, n=2, thicken=1, strict_key=True,
+    # Davi: bodies MAHdtsPxMBc (0 sitting pointing frame-left, 1 standing with the caramel fork) + MAHdt8G6A7g (2 sitting, hands on knees) -> davi_bodies3.png; dark-green shirt
+    'davi': dict(bodies='davi_bodies3.png', ref='davi_ref.png', stand=1, n=3, thicken=1, strict_key=True,
                  shirt=lambda c: (c[..., 0] < 60) & (c[..., 1] > 50) & (c[..., 1] < 120) & (c[..., 2] < 80) & (c[..., 1] - c[..., 0] > 35)),
     'marcao': dict(bodies='marcao_bodies.png', ref='marcao_ref.png', stand=2, strict_key=True, thicken=1, crew=True,
                    shirt=lambda c: (c[..., 0] < 70) & (c[..., 1] > 60) & (c[..., 1] < 130) & (c[..., 2] < 90) & (c[..., 1] - c[..., 0] > 35)),
