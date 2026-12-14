@@ -30,6 +30,9 @@ CHARS = {
     # Bia: ref MAHdtaGAWz4, heads MAHdtm8PHd8 (long hair)
     'bia': dict(heads='bia_heads.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3,
                 thicken=1, nose_pick='top', expr=['bored', 'suspicious', 'shocked', 'smug'], rows=2),
+    # Bia ADULT (22, 2026-12-14): ref MAHdvDE6jwU, heads MAHdvWCRozo (long curly brown-to-pink hair, mouthless)
+    'bia2': dict(heads='bia2_heads.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3,
+                 thicken=1, nose_pick='top', expr=['bored', 'suspicious', 'shocked', 'smug'], rows=2),
     # Davi: ref MAHdtvFzsEo, heads MAHdtjq62Xo
     'davi': dict(heads='davi_heads.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3,
                  thicken=1, head_thicken=1, expr=['innocent', 'suspicious', 'shocked', 'smug'], rows=2),
