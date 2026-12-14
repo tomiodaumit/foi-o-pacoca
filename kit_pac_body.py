@@ -13,7 +13,7 @@ from kit_pac_lib import over, resize
 K2 = 'public/kit2/'; K3 = 'public/kit3/'
 EXPR = ['neutral', 'happy', 'scared', 'suspicious', 'sad', 'determined', 'angry', 'shocked', 'smug', 'embarrassed', 'unimpressed', 'excited']
 VIS = 'ABCDEFGHX'
-REF_NOSE_W = 46       # nose width on the reference front-sit view (measured)
+REF_HEAD_W = 269      # head width (ear to ear) that matches the reference front-sit view (neutral head: nose 46 px = reference nose)
 CHIN_DY = 75          # reference: chin is 300 px above the paws; on the sit body that is 75 px below the neck top
 POSES = ['sit', 'chest', 'lie', 'stand']
 meta = json.load(open(K3 + 'pac_meta.json'))
@@ -34,7 +34,7 @@ def neck(b):
 def frame(pi, e, v):
     b = bodies[pi]; t, cx = neck(b)
     h = np.asarray(Image.open(f'{K2}talk_pac3h_{e}_{v}.png').convert('RGBA')).astype(np.float32)
-    m = meta[e]; s = REF_NOSE_W / m['nose'][3]
+    m = meta[e]; s = REF_HEAD_W / m['headw']   # every expression the same size on screen
     hs = resize(h, s); nx = m['nose'][0] * s; chin = m['chin'] * s
     H = b.shape[0] + PAD_TOP; W = b.shape[1] + 200
     f = np.zeros((H, W, 4), np.float32)

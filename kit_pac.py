@@ -50,6 +50,14 @@ def mouth_ink(c):
 # heads
 heads = parts(key(S + 'pacoca_heads.png'), 12, rows=3)
 assert len(heads) == 12
+# head 2 (happy) from the fixed sheet (Canva MAHdqplfcuo): closed happy eyes, floppy + pointed ear
+heads[1] = parts(key(S + 'pacoca_heads_v3.png'), 12, rows=3)[1]
+def fur_med(h):
+    c = h[..., :3]; m = (h[..., 3] > 250) & (c.max(2) > 120) & (c.max(2) - c.min(2) > 60)   # saturated orange only
+    return np.median(c[m], 0)
+_k = fur_med(heads[0]) / fur_med(heads[1])                 # v3 sheet came out brighter: match the other heads
+_c = heads[1][..., :3]; _w = np.clip((_c.max(2) - _c.min(2) - 30) / 60, 0, 1)[..., None]   # only coloured pixels, not black/white
+heads[1][..., :3] = _c * (1 - _w) + np.clip(_c * _k, 0, 255) * _w
 # mouths
 cells = parts(key(S + 'pacoca_mouths.png'), 9, rows=3)
 mouths = []
@@ -67,7 +75,8 @@ for i, (e, h) in enumerate(zip(EXPR, heads)):
     nx, ntop, nbot, nw = nose(h)
     sc = MOUTH_W * nw / lineA
     cy = nbot + MOUTH_DY * (nbot - ntop)                 # where the closed line sits
-    meta[e] = dict(nose=[round(nx), int(ntop), int(nbot), int(nw)], scale=round(sc, 3))
+    hx = np.nonzero((h[..., 3] > 128).any(0))[0]
+    meta[e] = dict(nose=[round(nx), int(ntop), int(nbot), int(nw)], scale=round(sc, 3), headw=int(hx.max() - hx.min()))
     # chin: first outline pixel straight below the mouth line
     col = (h[:, int(nx), :3].max(1) < 70) & (h[:, int(nx), 3] > 200)
     chin = int(cy) + 4 + int(np.argmax(col[int(cy) + 4:]))

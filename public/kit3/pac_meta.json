@@ -7,17 +7,19 @@
    46
   ],
   "scale": 0.544,
+  "headw": 269,
   "chin": 256
  },
  "happy": {
   "nose": [
-   156,
-   174,
-   202,
-   46
+   166,
+   191,
+   221,
+   44
   ],
-  "scale": 0.544,
-  "chin": 255
+  "scale": 0.52,
+  "headw": 288,
+  "chin": 274
  },
  "scared": {
   "nose": [
@@ -27,6 +29,7 @@
    46
   ],
   "scale": 0.544,
+  "headw": 269,
   "chin": 256
  },
  "suspicious": {
@@ -37,6 +40,7 @@
    46
   ],
   "scale": 0.544,
+  "headw": 270,
   "chin": 255
  },
  "sad": {
@@ -47,6 +51,7 @@
    46
   ],
   "scale": 0.544,
+  "headw": 269,
   "chin": 257
  },
  "determined": {
@@ -57,6 +62,7 @@
    46
   ],
   "scale": 0.544,
+  "headw": 269,
   "chin": 256
  },
  "angry": {
@@ -67,6 +73,7 @@
    46
   ],
   "scale": 0.544,
+  "headw": 270,
   "chin": 256
  },
  "shocked": {
@@ -77,6 +84,7 @@
    47
   ],
   "scale": 0.556,
+  "headw": 270,
   "chin": 256
  },
  "smug": {
@@ -87,6 +95,7 @@
    46
   ],
   "scale": 0.544,
+  "headw": 269,
   "chin": 259
  },
  "embarrassed": {
@@ -97,6 +106,7 @@
    45
   ],
   "scale": 0.532,
+  "headw": 269,
   "chin": 259
  },
  "unimpressed": {
@@ -107,6 +117,7 @@
    46
   ],
   "scale": 0.544,
+  "headw": 270,
   "chin": 259
  },
  "excited": {
@@ -117,6 +128,7 @@
    46
   ],
   "scale": 0.544,
+  "headw": 269,
   "chin": 258
  }
 }
