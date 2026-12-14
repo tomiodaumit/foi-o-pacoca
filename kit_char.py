@@ -33,6 +33,9 @@ CHARS = {
     # Davi: ref MAHdtvFzsEo, heads MAHdtjq62Xo
     'davi': dict(heads='davi_heads.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3,
                  thicken=1, head_thicken=1, expr=['innocent', 'suspicious', 'shocked', 'smug'], rows=2),
+    # Davi ADULT (19, user-approved 2026-12-14): ref MAHdvBNuU8k, heads MAHdvCLqT2c (thin moustache + stubble)
+    'davi2': dict(heads='davi2_heads.png', mouths='marcao_mouths.png', mouth_w=1.7, mouth_dy=0.75, patch_erode=16,
+                  thicken=1, head_thicken=1, mustache=True, expr=['innocent', 'suspicious', 'shocked', 'smug'], rows=2),
     'marcao': dict(heads='marcao_heads.png', mouths='marcao_mouths.png', mouth_w=1.9, mouth_dy=0.45, patch_erode=16,
                    thicken=1, head_thicken=1, mustache=True),
 }

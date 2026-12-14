@@ -35,6 +35,9 @@ CHARS = {
     # Davi: bodies MAHdtsPxMBc (0 sitting pointing frame-left, 1 standing with the caramel fork) + MAHdt8G6A7g (2 sitting, hands on knees) -> davi_bodies3.png; dark-green shirt
     'davi': dict(bodies='davi_bodies3.png', ref='davi_ref.png', stand=1, n=3, thicken=1, strict_key=True,
                  shirt=lambda c: (c[..., 0] < 60) & (c[..., 1] > 50) & (c[..., 1] < 120) & (c[..., 2] < 80) & (c[..., 1] - c[..., 0] > 35)),
+    # Davi ADULT: bodies MAHdvAFjYfE (0 sitting hands on knees, 1 sitting pointing frame-left, 2 standing); dark-green jersey
+    'davi2': dict(bodies='davi2_bodies.png', ref='davi_adult_ref.png', stand=2, n=3, thicken=1, strict_key=True, crew=True, crew_trim=14, head_dy=52,
+                  shirt=lambda c: (c[..., 0] < 60) & (c[..., 1] > 50) & (c[..., 1] < 120) & (c[..., 2] < 80) & (c[..., 1] - c[..., 0] > 35)),
     'marcao': dict(bodies='marcao_bodies.png', ref='marcao_ref.png', stand=2, strict_key=True, thicken=1, crew=True,
                    shirt=lambda c: (c[..., 0] < 70) & (c[..., 1] > 60) & (c[..., 1] < 130) & (c[..., 2] < 90) & (c[..., 1] - c[..., 0] > 35)),
 }
@@ -126,7 +129,8 @@ def setup(name):
                 big = 1 + int(np.argmax(ndi.sum(white, lw, range(1, nw_ + 1))))
                 rmask = lw == big; xs_r = np.nonzero(rmask.any(0))[0]
                 back = np.zeros_like(rmask)
-                for x in range(xs_r.min(), xs_r.max() + 1):
+                edge = cf.get('crew_trim', 0)        # skip the ring's outer ends (they painted skin specks at the shoulders)
+                for x in range(xs_r.min() + edge, xs_r.max() + 1 - edge):
                     ys_r = np.nonzero(rmask[:, x])[0]
                     if len(ys_r): back[:ys_r.min(), x] = True
                 back &= b[..., 3] > 30
