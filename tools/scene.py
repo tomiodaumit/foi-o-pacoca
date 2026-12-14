@@ -77,8 +77,16 @@ def draw(out, rgba, M):
 
 def render_shot(shot, t_global, set_img):
     t = t_global - shot['t0']; dur = shot['t1'] - shot['t0']
+    if 'card' in shot:                      # full-frame graphic (title / end card), slow 3% push
+        im = img(shot['card'])[..., :3]; z = 1 + 0.03 * t / max(dur, 0.1)
+        M = np.array([[z, 0, OW / 2 * (1 - z)], [0, z, OH / 2 * (1 - z)]], np.float32)
+        return cv2.warpAffine(im, M, (OW, OH), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    if 'set' in shot: set_img = img(shot['set'])
     (cx0, cy0, z0) = shot['cam']; push = shot.get('push', 0.05)
     z = z0 * (1 + push * t / max(dur, 0.1))
+    sn = shot.get('snap')                   # (time in shot, zoom factor): 0.12 s snap zoom on the punch word
+    if sn and t >= sn[0]:
+        z *= 1 + (sn[1] - 1) * ease((t - sn[0]) / 0.12)
     cx, cy = cx0, cy0
     g = shot.get('glide_from')
     if g is not None and t < 0.35:
@@ -97,11 +105,17 @@ def render_shot(shot, t_global, set_img):
             sp = shadow_sprite(*ch.shadow); H, W = sp.shape[:2]
             draw(out, sp, compose(C, np.array([[1, 0, ch.x - W / 2], [0, 1, ch.y - H / 2]], np.float32)))
         draw(out, img(ch.path(v)), compose(C, ch.place()))
+    ov = shot.get('overlay')                # (rgba path, fade-in start in shot, fade-out start in shot)
+    if ov and t >= ov[1]:
+        o = img(ov[0]).copy(); u = min(1, (t - ov[1]) / 0.2)
+        if len(ov) > 2 and t >= ov[2]: u *= max(0, 1 - (t - ov[2]) / 0.2)
+        o[..., 3] = (o[..., 3] * u).astype(np.uint8)
+        draw(out, o, np.array([[1, 0, 0], [0, 1, 0]], np.float32))
     return out
 
 
 def run(scene, out_path):
-    set_img = img(scene['set'])
+    set_img = img(scene['set']) if scene.get('set') else None
     shots = scene['shots']; T = shots[-1]['t1']; n = int(T * FPS)
     os.makedirs('/tmp/scene_frames', exist_ok=True)
     for f in os.listdir('/tmp/scene_frames'): os.remove('/tmp/scene_frames/' + f)
@@ -177,5 +191,9 @@ def test_pudim():
 
 SCENES = {'test_pudim': test_pudim}
 
+
 if __name__ == '__main__':
-    run(SCENES[sys.argv[1]](), sys.argv[2])
+    name = sys.argv[1]
+    if name not in SCENES:                  # episode scenes live in their own module: tools/<name>.py, function scene()
+        import importlib; SCENES[name] = importlib.import_module(name).scene
+    run(SCENES[name](), sys.argv[2])
