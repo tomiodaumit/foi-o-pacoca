@@ -168,6 +168,7 @@ def test_pudim():
         (P + 'laugh_small.wav', 5.5, 0, None, 0.5),      # after "não abro geladeira"
         (P + 'laugh_small.wav', 8.65, 0, None, 0.5),     # after "não como de garfo"
         (P + 'laugh_big.wav', 10.65, 0, None, 0.55),     # after "Foi o Davi." (button)
+        ('public/audio/music/music_pacoca.wav', 0, 0, 13, 0.22),     # series music bed, low under the voices
         ('public/audio/amb/amb_living.wav', 0, 0, 13, 0.32),
         ('public/audio/sfx/sfx_fanhum.wav', 0, 0, 8, 0.12),
     ]
