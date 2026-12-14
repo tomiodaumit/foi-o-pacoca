@@ -1,0 +1,9 @@
+node_modules/
+out/
+__pycache__/
+*.pyc
+public/kit2/talk_nug3*
+public/kit2/talk_sam3*
+public/kit2/cast3_*
+public/kit2/talk_nugx_*
+public/kit2/talk_nugxb_*
