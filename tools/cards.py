@@ -97,7 +97,9 @@ def tag(name, who, line):
 def bug(name):
     """small 'FOI O PAÇOCA' logo for the top of every frame, clear of the Shorts/Reels top icons"""
     s, cr = surface()
-    text(cr, 'FOI O PAÇOCA', W / 2, 205, 62, PAL['fill'], outline=(12, PAL['line']), font=FONT[0], shadow=(0, 5, PAL['line']))
+    # user 2026-12-14: "make the watermark less obvious" -> small, plain white, 35% opacity, no outline/shadow
+    text(cr, 'FOI O PAÇOCA', W / 2, 190, 40, (1, 1, 1), font=FONT[0])
+    a = np.ndarray((H, W, 4), np.uint8, s.get_data()); a[:] = (a.astype(np.float32) * 0.35).astype(np.uint8); s.mark_dirty()
     save(s, name)
 
 
@@ -105,5 +107,5 @@ if __name__ == '__main__':
     bug('bug.png')
     card('title_ep1.png', 'public/kit2/talk_pac3f0_smug_X.png', 'O Pudim Sumiu', body=True)
     card('end.png', 'public/kit2/talk_pac3h_smug_X.png', 'Segue pro próximo!')
-    tag('tag_pacoca.png', 'PAÇOCA', 'O único inocente da casa')
+    # name tags are not used (user 2026-12-14: "I don't want these for any video")
     print('ok')

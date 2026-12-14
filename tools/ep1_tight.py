@@ -87,8 +87,7 @@ def scene():
     a = t + 0.2; split = a + 2.75           # cut after "Eu não abro geladeira" (take C pause at ~2.6-3.9 s)
     MED = head(pac_c, 0.7, dy=170, z=1.55); CU = head(pac_c, 0.78, dy=60, z=2.3)
     talk = line(pac_c, 'EP1-P07', a)
-    shots.append(dict(t0=t, t1=split, set=SOFA, cam=MED, trans='dissolve', push=0.05, chars=[pac_c], talk=[talk],
-                      overlay=(K + 'tag_pacoca.png', 0.3, split - t - 0.4)))
+    shots.append(dict(t0=t, t1=split, set=SOFA, cam=MED, trans='dissolve', push=0.05, chars=[pac_c], talk=[talk]))
     shots.append(dict(t0=split, t1=a + L['EP1-P07'] + 0.6, set=SOFA, cam=CU, trans='glide', glide_from=MED, push=0.04,
                       chars=[pac_c_un], talk=[(pac_c_un, 'EP1-P07', a, 0, L['EP1-P07'])]))
     t = shots[-1]['t1']
