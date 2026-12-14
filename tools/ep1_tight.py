@@ -1,4 +1,4 @@
-"""Ep. 1 "O Pudim Sumiu", TIGHT CUT for Shorts/Reels (2026-12-14): no title or end card, pauses trimmed to ~0.8 s,
+"""Ep. 1 "O Pudim Sumiu", TIGHT CUT (no studio audience: user 2026-12-14, room sound + music only) for Shorts/Reels (2026-12-14): no title or end card, pauses trimmed to ~0.8 s,
 ends on Paçoca and loops straight back to the hook. Small logo at the top all through. Long version: ep1_v4.py.
 Format v4 (Paçoca + Vovó Dirce + Davi). Shot list = script doc YDRSymoVE4WBgtNjaboC8D.
 Voice lines: public/audio/pacoca/EP1-*.wav (tools/split_takes.py), lip sync src/visemes.json (visemes_pt.py).
@@ -54,7 +54,6 @@ def scene():
     # 1 hook: kitchen, Dirce finds the empty plate. Snap zoom on "MEU"
     a = 0.12; shots.append(dict(t0=0, t1=a + L['EP1-D01'] + 0.3, set=KIT, cam=(420, 820, 1.25), push=0.06,
                                 snap=(a + 1.45, 1.18), chars=[d_fridge], talk=[line(d_fridge, 'EP1-D01', a)]))
-    audio.append((P + 'gasp.wav', a + L['EP1-D01'] + 0.05, 0, None, 0.45))
     t = shots[-1]['t1']
     # 3 sofa two-shot: Dirce asks sweetly
     a = t + 0.15
@@ -70,7 +69,6 @@ def scene():
     a = t + 0.15
     shots.append(dict(t0=t, t1=a + L['EP1-D04'] + 0.7, set=SOFA, cam=head(d_sus, 0.84, dy=70, z=2.1), trans='dissolve',
                       snap=(0.15 + L['EP1-D04'] - 0.75, 1.15), chars=[d_sus], talk=[line(d_sus, 'EP1-D04', a)]))
-    audio.append((P + 'ooh.wav', a + L['EP1-D04'] + 0.05, 0, None, 0.45))
     t = shots[-1]['t1']
     # 6 Davi panics and points at the dog (Dirce out of this shot so the arm shows; it points frame-left at Paçoca)
     a = t + 0.15
@@ -84,7 +82,6 @@ def scene():
     t = shots[-1]['t1']
     # 8 Paçoca on the floor, unimpressed (reaction, no line)
     shots.append(dict(t0=t, t1=t + 1.1, set=SOFA, cam=head(pac_lie, 0.6, dx=110, dy=40, z=2.4), trans='dissolve', chars=[pac_lie]))
-    audio.append((P + 'laugh_small.wav', t + 0.1, 0, None, 0.5))
     t += 1.1
     # 9 Paçoca's confessional (name tag), two framings with a glide
     a = t + 0.2; split = a + 2.75           # cut after "Eu não abro geladeira" (take C pause at ~2.6-3.9 s)
@@ -92,39 +89,38 @@ def scene():
     talk = line(pac_c, 'EP1-P07', a)
     shots.append(dict(t0=t, t1=split, set=SOFA, cam=MED, trans='dissolve', push=0.05, chars=[pac_c], talk=[talk],
                       overlay=(K + 'tag_pacoca.png', 0.3, split - t - 0.4)))
-    audio.append((P + 'laugh_small.wav', a + 2.62, 0, None, 0.45))
     shots.append(dict(t0=split, t1=a + L['EP1-P07'] + 0.6, set=SOFA, cam=CU, trans='glide', glide_from=MED, push=0.04,
                       chars=[pac_c_un], talk=[(pac_c_un, 'EP1-P07', a, 0, L['EP1-P07'])]))
-    audio.append((P + 'laugh_small.wav', a + L['EP1-P07'] + 0.05, 0, None, 0.55))
     t = shots[-1]['t1']
     # 10 reveal: Davi at the fridge licking the fork, freezes
     shots.append(dict(t0=t, t1=t + 1.8, set=EAT, cam=(440, 820, 1.3), trans='dissolve', push=0.1,
                       snap=(0.8, 1.18), chars=[]))
     audio.append(('public/audio/sfx/sfx_lick.wav', t + 0.05, 0, 0.8, 0.5))
-    audio.append((P + 'gasp.wav', t + 0.8, 0, None, 0.5))
     t += 1.8
     # 11 Paçoca: "Foi o Davi."
     a = t + 0.2
     shots.append(dict(t0=t, t1=a + L['EP1-P08'] + 0.9, set=SOFA, cam=CU, trans='dissolve', push=0.05,
                       chars=[pac_c_sm], talk=[line(pac_c_sm, 'EP1-P08', a)]))
-    audio.append((P + 'laugh_big.wav', a + L['EP1-P08'] + 0.05, 0, None, 0.55))
     t = shots[-1]['t1']
     # 12 button: Dirce sits next to Paçoca, all sweet again
     a = t + 0.15
     shots.append(dict(t0=t, t1=a + L['EP1-D09'] + 0.15, set=SOFA, cam=(450, 1030, 1.2), trans='dissolve',
                       chars=[pac_b, d_sit], talk=[line(d_sit, 'EP1-D09', a)]))
-    audio.append((P + 'aww.wav', a + L['EP1-D09'] - 0.3, 0, None, 0.35))
     t = shots[-1]['t1']
+    audio.append(('public/audio/sfx/sfx_squeak.wav', shots[-1]['t0'] + 0.05, 0, 0.6, 0.25))   # sofa creaks as she sits
     # 13 Paçoca: "Eu queria era o pudim."
     a = t + 0.25
     shots.append(dict(t0=t, t1=a + L['EP1-P10'] + 0.7, set=SOFA, cam=head(pac_b, 0.78, dy=60, z=2.4), trans='dissolve', push=0.04,
                       chars=[pac_b, d_sit], talk=[line(pac_b, 'EP1-P10', a)]))
-    audio.append((P + 'laugh_big.wav', a + L['EP1-P10'] + 0.05, 0, None, 0.6))
     t = shots[-1]['t1']
     # beds: music all through, room tone per set
     audio.append(('public/audio/music/music_pacoca.wav', 0, 0, t, 0.11))
     for sh in shots:
         if 'set' in sh:
             amb = 'amb_kitchen.wav' if sh['set'] in (KIT, EAT) else 'amb_living.wav'
-            audio.append(('public/audio/amb/' + amb, sh['t0'], 0, sh['t1'] - sh['t0'], 0.3))
+            d = sh['t1'] - sh['t0']; o = sh['t0'] % max(0.1, 28.4 - d)              # continue the bed from where the timeline is, not from its start each shot
+            audio.append(('public/audio/amb/' + amb, sh['t0'], o, o + sh['t1'] - sh['t0'], 0.38))
+            if sh['set'] == SOFA:           # the living room has a ceiling fan
+                f = sh['t0'] % max(0.1, 7.9 - d)
+                audio.append(('public/audio/sfx/sfx_fanhum.wav', sh['t0'], f, f + sh['t1'] - sh['t0'], 0.10))
     return dict(set=None, shots=shots, audio=audio, bug=K + 'bug.png', fade=0.25)
