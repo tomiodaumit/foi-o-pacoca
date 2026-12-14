@@ -19,6 +19,9 @@ CHARS = {
     'mae': dict(bodies='mae_bodies.png', ref='mae_ref.png', stand=2, shirt=lambda c: (c[..., 0] > 220) & (c[..., 1] > 150) & (c[..., 1] < 200) & (c[..., 2] < 120)),
     # bodies Canva MAHdtGn-ifs (0 sit, 1 pointing [redo pending: pointed at camera], 2 hands on hips, 3 shrug);
     # ref MAHdtFADiXg. Dark-green t-shirt -> strict key; outlines thickened 1 px like his heads.
+    # Dirce: bodies MAHdtcDFjEs (0 standing hands clasped, 1 sitting hands in lap); lilac cardigan = 'shirt' test
+    'dirce': dict(bodies='dirce_bodies.png', ref='dirce_ref.png', stand=0, n=2, thicken=1, head_front=24, head_dy=-22,
+                  shirt=lambda c: (c[..., 0] > 140) & (c[..., 0] < 215) & (c[..., 2] > 170) & (c[..., 2] - c[..., 1] > 25)),
     'marcao': dict(bodies='marcao_bodies.png', ref='marcao_ref.png', stand=2, strict_key=True, thicken=1, crew=True,
                    shirt=lambda c: (c[..., 0] < 70) & (c[..., 1] > 60) & (c[..., 1] < 130) & (c[..., 2] < 90) & (c[..., 1] - c[..., 0] > 35)),
 }
@@ -43,7 +46,7 @@ def setup(name):
     rs, rt, rb = shirt_top(ref, cf['shirt'], skip=200)          # skip the orange scrunchie
     rm = ref[..., 3] > 128
     ref_head_w = max((np.nonzero(rm[y])[0].max() - np.nonzero(rm[y])[0].min()) for y in range(rt, rs - 40) if rm[y].any())
-    bodies = parts(K(S + cf['bodies']), 4, rows=1)
+    bodies = parts(K(S + cf['bodies']), cf.get('n', 4), rows=1)
     if cf.get('thicken'):
         from kit_char import thicken_lines
         bodies = [thicken_lines(b, cf['thicken']) for b in bodies]
@@ -66,7 +69,10 @@ def setup(name):
             if ys.min() <= s + 6 and len(ys) > 30: neck |= lab == i
         # its outline: dark pixels touching the neck, above the shirt top + a few px
         dark = (b[..., :3].max(2) < 80) & (b[..., 3] > 128)
-        ring = ndi.binary_dilation(neck, iterations=8) & dark; ring[s + 4:] = False
+        # its outline, INCLUDING the soft grey anti-aliased pixels (they showed as dashes over the chin)
+        lum = b[..., :3].max(2)
+        greyish = (lum < 200) & (b[..., 3] > 20) & ~skin(b[..., :3])
+        ring = ndi.binary_dilation(neck, iterations=8) & (dark | greyish); ring[s + 4:] = False
         # layers: base = whole body (its neck skin fills the collar V); collar = the top band of the body
         # WITHOUT its neck and the neck's outline, drawn again over the head
         collar = b.copy(); band = np.zeros(b.shape[:2], bool); band[:s + 60] = True
@@ -96,13 +102,16 @@ def setup(name):
         else:
             b[back, :3] = st_skin
             backd = ndi.binary_dilation(back, iterations=8) & band
-            collar[neck | ring | backd, 3] = 0
-        clean.append((b, s, collar))
-    return dict(k=k, ref_head_w=ref_head_w, head_to_shirt=(rs - rt), bodies=clean)
+            # also the faint half-transparent / skin pixels around the body's neck (they dashed over the chin)
+            soft = ndi.binary_dilation(neck, iterations=4) & ((b[..., 3] < 200) | skin(b[..., :3])) & band
+            collar[neck | ring | backd | soft, 3] = 0
+        clean.append((b, s, collar, t))
+    return dict(k=k, ref_head_w=ref_head_w, head_to_shirt=(rs - rt), bodies=clean, head_front=cf.get('head_front'),
+                head_dy=cf.get('head_dy', 0))
 
 
 def frame(name, st, meta, pi, e, v):
-    b, s, collar = st['bodies'][pi]
+    b, s, collar, t = st['bodies'][pi]
     h = np.asarray(Image.open(f'{K2}talk_{name}3h_{e}_{v}.png').convert('RGBA')).astype(np.float32)
     sc = st['k'] * st['ref_head_w'] / meta[e]['headw']
     hs = resize(h, sc)
@@ -114,8 +123,19 @@ def frame(name, st, meta, pi, e, v):
     f = np.zeros((H, W, 4), np.float32)
     hx_c = (hx.min() + hx.max()) / 2
     over(f, b, 100, PAD)
-    over(f, hs, round(100 + cx - hx_c), round(PAD + s - st['k'] * st['head_to_shirt'] - htop))
+    hy = round(PAD + s - st['k'] * st['head_to_shirt'] - htop) + st.get('head_dy', 0)   # head_dy: per-character nudge (Dirce: chin just above the pearls)
+    over(f, hs, round(100 + cx - hx_c), hy)
     over(f, collar, 100, PAD)
+    hf = st.get('head_front')
+    if hf is not None:
+        # above the body's top + hf px (e.g. the top of Dirce's necklace) the head is always in front: re-draw it there
+        g = np.zeros_like(f); over(g, hs, round(100 + cx - hx_c), hy)
+        g[PAD + t + hf:] = 0
+        # in the band where head and necklace meet, only the head's OUTLINE comes forward (chin line), not its skin
+        band_lo = PAD + t - 6
+        dark = (g[..., :3].max(2) < 90) & (g[..., 3] > 60)
+        g[band_lo:][~dark[band_lo:]] = 0
+        over(f, g, 0, 0)
     return f
 
 
@@ -124,13 +144,16 @@ if __name__ == '__main__':
     meta = json.load(open(f'{K3}{name}_meta.json')); st = setup(name)
     print('scale k', round(st['k'], 3), 'ref head w', st['ref_head_w'])
     if '--all' in sys.argv:
-        for pi in range(4):
-            for e in EXPR:
+        for pi in range(len(st['bodies'])):
+            for e in meta:
                 for v in VIS:
                     Image.fromarray(frame(name, st, meta, pi, e, v).clip(0, 255).astype(np.uint8)).save(f'{K2}talk_{name}3f{pi}_{e}_{v}.png')
     show = [('neutral', 'X'), ('neutral', 'D'), ('happy', 'C'), ('angry', 'B'), ('shocked', 'E')]
-    cw, ch = 260, 420; sheet = Image.new('RGBA', (cw * 5, ch * 4))
-    for pi in range(4):
+    ex = list(meta)
+    show = [(ex[0], 'X'), (ex[0], 'D'), (ex[1], 'C'), (ex[-2 if len(ex) > 2 else 0], 'B'), (ex[-1], 'E')] if len(ex) < 12 else show
+    NP = len(st['bodies'])
+    cw, ch = 260, 420; sheet = Image.new('RGBA', (cw * 5, ch * NP))
+    for pi in range(NP):
         for k, (e, v) in enumerate(show):
             im = Image.fromarray(frame(name, st, meta, pi, e, v).clip(0, 255).astype(np.uint8)); im = im.crop(im.getbbox()); im.thumbnail((cw - 10, ch - 10), Image.LANCZOS)
             bg = Image.new('RGBA', (cw, ch), (245, 225, 190, 255) if k % 2 == 0 else (60, 50, 70, 255))

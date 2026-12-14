@@ -18,6 +18,9 @@ CHARS = {
     'mae': dict(heads='mae_heads.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3, thicken=1),
     # heads MAHdtNqyTLo (mustache kept, no mouth), mouths MAHdtDUbDME (outlined skin patches: erode them away),
     # ref MAHdtFADiXg. Lines come out 4 px -> grow the head outlines by 1 px to match Paçoca's 6 px.
+    # rotating cast (light puppet): 4 heads (2x2), shared mouth sheet. Dirce: ref MAHdtYYabD4, heads MAHdtbtMPTM
+    'dirce': dict(heads='dirce_heads.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3,
+                  thicken=1, head_thicken=1, expr=['neutral', 'suspicious', 'shocked', 'smug'], rows=2),
     'marcao': dict(heads='marcao_heads.png', mouths='marcao_mouths.png', mouth_w=1.9, mouth_dy=0.45, patch_erode=16,
                    thicken=1, head_thicken=1, mustache=True),
 }
@@ -90,14 +93,15 @@ def thicken_lines(h, px):
 
 def build(name):
     cf = CHARS[name]
-    heads = parts(key(S + cf['heads']), 12, rows=3); assert len(heads) == 12
+    ex = cf.get('expr', EXPR)
+    heads = parts(key(S + cf['heads']), len(ex), rows=cf.get('rows', 3)); assert len(heads) == len(ex)
     if cf.get('head_thicken'): heads = [thicken_lines(h, cf['head_thicken']) for h in heads]
     mouths = [mouth_ink(c, cf['patch_erode']) for c in parts(key(S + cf['mouths']), 9, rows=3)]
     for v, m in zip(VIS, mouths):
         Image.fromarray(m.clip(0, 255).astype(np.uint8)).save(f'{K3}{name}_mouth_{v}.png')
     lineA = mouths[0].shape[1] - 6
     meta, rows = {}, []
-    for i, (e, h) in enumerate(zip(EXPR, heads)):
+    for i, (e, h) in enumerate(zip(ex, heads)):
         Image.fromarray(h.clip(0, 255).astype(np.uint8)).save(f'{K3}{name}_head_{i}.png')
         nx, ntop, nbot, nw = nose(h)
         sc = cf['mouth_w'] * nw / lineA
@@ -124,7 +128,7 @@ def build(name):
             row.append(f)
         rows.append(row)
     json.dump(meta, open(f'{K3}{name}_meta.json', 'w'), indent=1)
-    cw = 150; sheet = Image.new('RGBA', (cw * 9, cw * 12))
+    cw = 150; sheet = Image.new('RGBA', (cw * 9, cw * len(rows)))
     for r, row in enumerate(rows):
         for k, f in enumerate(row):
             im = Image.fromarray(f.clip(0, 255).astype(np.uint8)); im.thumbnail((cw, cw), Image.LANCZOS)
