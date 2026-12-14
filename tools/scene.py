@@ -119,7 +119,7 @@ def run(scene, out_path):
         ins += ['-i', path]
         trim = f'atrim={a}:{b},asetpts=PTS-STARTPTS,' if b else ''
         filt.append(f'[{k + 1}:a]{trim}volume={vol},adelay={int(at * 1000)}:all=1,apad[a{k}]'); k += 1
-    mix = ''.join(f'[a{j}]' for j in range(k)) + f'amix=inputs={k}:normalize=0:duration=longest,atrim=0:{T}[aout]'
+    mix = ''.join(f'[a{j}]' for j in range(k)) + f'amix=inputs={k}:normalize=0:duration=longest,atrim=0:{T},afade=t=out:st={T - 0.8}:d=0.8[aout]'
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', '/tmp/scene_frames/%05d.jpg'] + ins +
                    ['-filter_complex', ';'.join(filt) + ';' + mix, '-map', '0:v', '-map', '[aout]',
                     '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-tune', 'animation', '-pix_fmt', 'yuv420p',
@@ -130,7 +130,7 @@ def run(scene, out_path):
 # ---------------------------------------------------------------- scenes
 def test_pudim():
     """Ep. 1 test: Mãe accuses -> Paçoca deadpan. Set: Canva MAHdoNbP6ZI (sofa, vertical)."""
-    A = 'public/audio/pacoca/'
+    A = 'public/audio/pacoca/'; P = 'public/audio/plateia/'
     # Paçoca sits ON the left seat cushion: the cushion's top surface runs y 1160 (back) - 1210 (front edge)
     PX, PY, PH = 165, 1203, 380
     pac = Char('pac', 0, 'neutral', PX, PY, PH, shadow=(250, 26))
@@ -153,18 +153,23 @@ def test_pudim():
         dict(t0=2.6, t1=5.6, cam=PAC_MED, trans='glide', glide_from=PAC_CU, chars=[pac, mae_ang],
              talk=[(pac, 'EP1-PAC01', 2.75, 0.0, 2.7)]),
         dict(t0=5.6, t1=6.9, cam=MAE_CU, trans='dissolve', chars=[pac, mae_sus]),
-        dict(t0=6.9, t1=8.9, cam=PAC_MED, trans='dissolve', chars=[pac_sm, mae_sus], push=0.04,
+        dict(t0=6.9, t1=9.3, cam=PAC_MED, trans='dissolve', chars=[pac_sm, mae_sus], push=0.04,
              talk=[(pac_sm, 'EP1-PAC01', 7.0, 3.7, 5.3)]),
-        dict(t0=8.9, t1=10.6, cam=PAC_CU2, trans='glide', glide_from=PAC_MED, chars=[pac_un, mae_sus],
-             talk=[(pac_un, 'EP1-PAC01', 9.3, 7.05, 8.0)]),
+        dict(t0=9.3, t1=12.6, cam=PAC_CU2, trans='glide', glide_from=PAC_MED, chars=[pac_un, mae_sus], push=0.03,
+             talk=[(pac_un, 'EP1-PAC01', 9.7, 7.05, 8.0)]),
     ]
     audio = [
         (A + 'EP1-MAE01.wav', 0.0, 10.95, 12.1, 1.0),
         (A + 'EP1-PAC01.wav', 2.75, 0.0, 2.7, 1.0),
         (A + 'EP1-PAC01.wav', 7.0, 3.7, 5.3, 1.0),
-        (A + 'EP1-PAC01.wav', 9.3, 7.05, 8.0, 1.0),
-        ('public/audio/amb/amb_living.wav', 0, 0, 11, 0.32),
-        ('public/audio/sfx/sfx_fanhum.wav', 0, 0, 11, 0.12),
+        (A + 'EP1-PAC01.wav', 9.7, 7.05, 8.0, 1.0),
+        # studio audience: reactions land in the gaps right after each joke
+        (P + 'ooh.wav', 1.2, 0, None, 0.45),             # after "PAÇOCA!"
+        (P + 'laugh_small.wav', 5.5, 0, None, 0.5),      # after "não abro geladeira"
+        (P + 'laugh_small.wav', 8.65, 0, None, 0.5),     # after "não como de garfo"
+        (P + 'laugh_big.wav', 10.65, 0, None, 0.55),     # after "Foi o Davi." (button)
+        ('public/audio/amb/amb_living.wav', 0, 0, 13, 0.32),
+        ('public/audio/sfx/sfx_fanhum.wav', 0, 0, 8, 0.12),
     ]
     return dict(set='public/kit3/src/set_sofa.png', shots=shots, audio=audio)
 
