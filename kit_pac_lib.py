@@ -1,0 +1,18 @@
+import numpy as np
+from PIL import Image
+
+
+def over(dst, src, x, y):
+    h, w = src.shape[:2]; H, W = dst.shape[:2]
+    x0, y0 = max(0, x), max(0, y); x1, y1 = min(W, x + w), min(H, y + h)
+    if x1 <= x0 or y1 <= y0: return
+    s = src[y0-y:y1-y, x0-x:x1-x]; d = dst[y0:y1, x0:x1]
+    sa = s[..., 3:4] / 255; da = d[..., 3:4] / 255; oa = sa + da * (1 - sa)
+    d[..., :3] = np.where(oa > 0, (s[..., :3] * sa + d[..., :3] * da * (1 - sa)) / np.maximum(oa, 1e-6), 0); d[..., 3:4] = oa * 255
+
+
+def resize(a, s):
+    im = Image.fromarray(a.clip(0, 255).astype(np.uint8))
+    return np.asarray(im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS)).astype(np.float32)
+
+
