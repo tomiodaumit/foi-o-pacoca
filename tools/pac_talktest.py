@@ -1,7 +1,8 @@
 """Quick talking test for the Paçoca puppet (no Remotion): two shots with a 0.2 s dissolve.
-usage: python3 tools/pac_talktest.py <clip key> <cut seconds> <expr1> <expr2> <out.mp4>"""
+usage: python3 tools/pac_talktest.py <clip key> <cut seconds> <expr1> <expr2> <out.mp4> [char: pac/mae]"""
 import sys, json, os, subprocess, cv2, numpy as np
 key, cut, e1, e2, out = sys.argv[1], float(sys.argv[2]), sys.argv[3], sys.argv[4], sys.argv[5]
+CH = sys.argv[6] if len(sys.argv) > 6 else 'pac'
 VIS = json.load(open('src/visemes.json'))[key]
 FPS, W, H = 30, 1080, 1080
 wav = f'public/audio/pacoca/{key}.wav'
@@ -9,7 +10,7 @@ cache = {}
 def head(e, v):
     k = (e, v)
     if k not in cache:
-        im = cv2.imread(f'public/kit2/talk_pac3h_{e}_{v}.png', cv2.IMREAD_UNCHANGED); cache[k] = im
+        im = cv2.imread(f'public/kit2/talk_{CH}3h_{e}_{v}.png', cv2.IMREAD_UNCHANGED); cache[k] = im
     return cache[k]
 bg = np.zeros((H, W, 3), np.uint8); bg[:] = (120, 190, 240)            # warm wall (BGR)
 cv2.rectangle(bg, (0, int(H * 0.78)), (W, H), (60, 110, 170), -1)        # floor/sofa band

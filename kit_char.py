@@ -1,0 +1,108 @@
+"""Generic layered-puppet head builder for the human cast (2026-12-14). Same method as kit_pac.py:
+cut 12 mouthless heads + 9 mouths from green Canva sheets, put every mouth on every head (only the mouth
+changes), write talk frames + contact sheet. Human noses are skin-coloured outlined shapes, so the nose is
+found as an enclosed skin-coloured region in the middle of the face.
+usage: python3 kit_char.py mae      (config in CHARS below)
+Out: public/kit3/<c>_head_<i>.png, <c>_mouth_<V>.png, <c>_meta.json, public/kit2/talk_<c>3h_<expr>_<V>.png, out/<c>_contact.png"""
+import json, os, sys, numpy as np
+from PIL import Image
+from scipy import ndimage as ndi
+from kit3_cut import key, parts
+from kit_pac_lib import over, resize
+
+S = 'public/kit3/src/'; K3 = 'public/kit3/'; K2 = 'public/kit2/'
+EXPR = ['neutral', 'happy', 'scared', 'suspicious', 'sad', 'determined', 'angry', 'shocked', 'smug', 'embarrassed', 'unimpressed', 'excited']
+VIS = 'ABCDEFGHX'
+CHARS = {
+    # heads: Canva MAHdq0ulK8k, mouths: MAHdq9RlLDE (no lips), reference MAHdqs0KIgk
+    'mae': dict(heads='mae_heads.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3, thicken=1),
+}
+
+
+def nose(h):
+    """enclosed skin-coloured blob, centred, in the lower middle of the face (not the eyes: they are white)"""
+    H, W = h.shape[:2]
+    dark = (h[..., :3].max(2) < 70) & (h[..., 3] > 200)
+    holes = ndi.binary_fill_holes(dark) & ~dark
+    c = h[..., :3]
+    skin = (c[..., 0] > 180) & (c[..., 0] - c[..., 2] > 25) & (c.min(2) < 230)
+    lab, k = ndi.label(holes & skin)
+    best = None
+    for i in range(1, k + 1):
+        ys, xs = np.nonzero(lab == i); a = len(ys)
+        if a < 150 or a > 0.02 * H * W: continue
+        cx, cy = xs.mean(), ys.mean()
+        if abs(cx - W / 2) > 0.12 * W or not (0.45 * H < cy < 0.8 * H): continue
+        if best is None or abs(cx - W / 2) < abs(best[0] - W / 2): best = (cx, ys.min(), ys.max(), xs.max() - xs.min() + 1)
+    assert best, 'nose not found'
+    # include the outline: grow by the line thickness
+    return best[0], best[1] - 3, best[2] + 3, best[3] + 6
+
+
+def mouth_ink(c, erode):
+    patch = ndi.binary_fill_holes(c[..., 3] > 128)
+    inner = ndi.binary_erosion(patch, iterations=erode)
+    skin = np.median(c[inner & (c[..., 3] > 250)][:, :3], 0)
+    dist = np.sqrt(((c[..., :3] - skin) ** 2).sum(2))
+    ink = np.clip((dist - 30) / 30, 0, 1) * inner
+    core = ink > 0.5; lab, k = ndi.label(core)
+    sz = ndi.sum(core, lab, range(1, k + 1)); ink *= np.isin(lab, [j + 1 for j in range(k) if sz[j] > 40])
+    solid = ndi.binary_fill_holes(ndi.binary_closing(ink > 0.5, iterations=2))
+    alpha = np.maximum(ink, ndi.binary_erosion(solid, iterations=1).astype(np.float32))
+    m = c.copy(); m[..., 3] = alpha * 255
+    ys, xs = np.nonzero(alpha > 0.3)
+    return m[ys.min() - 3:ys.max() + 4, xs.min() - 3:xs.max() + 4]
+
+
+def thicken(ms, px):
+    """after scaling down, grow the dark mouth lines back to the head's line weight"""
+    if px <= 0: return ms
+    d = (ms[..., :3].max(2) < 80) & (ms[..., 3] > 128)
+    g = ndi.binary_dilation(d, iterations=px) & ~d
+    out = ms.copy(); out[g, :3] = (25, 15, 12); out[g, 3] = 255
+    return out
+
+
+def build(name):
+    cf = CHARS[name]
+    heads = parts(key(S + cf['heads']), 12, rows=3); assert len(heads) == 12
+    mouths = [mouth_ink(c, cf['patch_erode']) for c in parts(key(S + cf['mouths']), 9, rows=3)]
+    for v, m in zip(VIS, mouths):
+        Image.fromarray(m.clip(0, 255).astype(np.uint8)).save(f'{K3}{name}_mouth_{v}.png')
+    lineA = mouths[0].shape[1] - 6
+    meta, rows = {}, []
+    for i, (e, h) in enumerate(zip(EXPR, heads)):
+        Image.fromarray(h.clip(0, 255).astype(np.uint8)).save(f'{K3}{name}_head_{i}.png')
+        nx, ntop, nbot, nw = nose(h)
+        sc = cf['mouth_w'] * nw / lineA
+        cy = nbot + cf['mouth_dy'] * (nbot - ntop)
+        col = (h[:, int(nx), :3].max(1) < 70) & (h[:, int(nx), 3] > 200)
+        chin = int(cy) + 4 + int(np.argmax(col[int(cy) + 4:]))
+        hx = np.nonzero((h[..., 3] > 128).any(0))[0]
+        meta[e] = dict(nose=[round(float(nx)), int(ntop), int(nbot), int(nw)], scale=round(float(sc), 3), chin=chin, headw=int(hx.max() - hx.min()))
+        row = []
+        for v, m in zip(VIS, mouths):
+            ms = resize(m, sc)
+            y = round(cy - ms.shape[0] / 2) if v in 'AX' else round(cy - ms.shape[0] * 0.28)
+            room = chin - 8 - y
+            if ms.shape[0] > room:
+                ms = resize(m, sc * room / ms.shape[0]); y = round(cy - ms.shape[0] * 0.28)
+            ms = thicken(ms, cf.get('thicken', 0))
+            f = h.copy(); over(f, ms, round(nx - ms.shape[1] / 2), y)
+            Image.fromarray(f.clip(0, 255).astype(np.uint8)).save(f'{K2}talk_{name}3h_{e}_{v}.png')
+            row.append(f)
+        rows.append(row)
+    json.dump(meta, open(f'{K3}{name}_meta.json', 'w'), indent=1)
+    cw = 150; sheet = Image.new('RGBA', (cw * 9, cw * 12))
+    for r, row in enumerate(rows):
+        for k, f in enumerate(row):
+            im = Image.fromarray(f.clip(0, 255).astype(np.uint8)); im.thumbnail((cw, cw), Image.LANCZOS)
+            bg = Image.new('RGBA', (cw, cw), (128, 128, 128, 255)); bg.alpha_composite(im, ((cw - im.width) // 2, (cw - im.height) // 2))
+            sheet.paste(bg, (k * cw, r * cw))
+    sheet.convert('RGB').save(f'out/{name}_contact.png')
+    print('ok', name, meta['neutral'])
+
+
+if __name__ == '__main__':
+    os.makedirs('out', exist_ok=True)
+    build(sys.argv[1])
