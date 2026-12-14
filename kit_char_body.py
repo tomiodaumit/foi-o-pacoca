@@ -28,6 +28,10 @@ CHARS = {
     # Jorge: bodies MAHdtYCb26M (0 sitting + skewer, 1 standing + skewer, hand on chest); blue floral shirt test
     'jorge': dict(bodies='jorge_bodies.png', ref='jorge_ref.png', stand=1, n=2, thicken=1,
                   shirt=lambda c: (c[..., 2] > 110) & (c[..., 2] - c[..., 0] > 45) & (c[..., 1] > 70)),
+    # Bia: bodies MAHdtjiu5jM (0 sitting with phone, 1 standing with phone). Black t-shirt: the shirt test needs a
+    # solid run of black (hair outlines are thin); head sized by HEIGHT (her long hair makes width useless)
+    'bia': dict(bodies='bia_bodies.png', ref='bia_ref.png', stand=1, n=2, thicken=1, shirt_run=90, fit='height', ref_chin=199,
+                shirt=lambda c: c.max(2) < 45),
     'marcao': dict(bodies='marcao_bodies.png', ref='marcao_ref.png', stand=2, strict_key=True, thicken=1, crew=True,
                    shirt=lambda c: (c[..., 0] < 70) & (c[..., 1] > 60) & (c[..., 1] < 130) & (c[..., 2] < 90) & (c[..., 1] - c[..., 0] > 35)),
 }
@@ -35,13 +39,24 @@ PAD = 460
 
 
 def skin(c):
-    return (c[..., 0] > 200) & (c[..., 0] - c[..., 2] > 30) & (c[..., 1] > 150) & (c[..., 1] < 225)
+    # skin has less blue than green; pink (Bia's headphones) has more, so it is not skin
+    return (c[..., 0] > 200) & (c[..., 0] - c[..., 2] > 30) & (c[..., 1] > 150) & (c[..., 1] < 225) & (c[..., 2] < c[..., 1])
 
 
-def shirt_top(a, shirt, skip=0):
+def longest_run(row):
+    if not row.any(): return 0
+    d = np.diff(np.concatenate([[0], row.astype(np.int8), [0]]))
+    st, en = np.nonzero(d == 1)[0], np.nonzero(d == -1)[0]
+    return int((en - st).max())
+
+
+def shirt_top(a, shirt, skip=0, run=0):
     m = a[..., 3] > 128; t = np.nonzero(m.any(1))[0].min()
     s = shirt(a[..., :3]) & m; s[:t + skip] = False
-    rows = np.nonzero(s.sum(1) > 25)[0]          # a real band of shirt, not earrings or a scrunchie
+    if run:
+        rows = np.array([y for y in range(s.shape[0]) if longest_run(s[y]) >= run])
+    else:
+        rows = np.nonzero(s.sum(1) > 25)[0]          # a real band of shirt, not earrings or a scrunchie
     return rows.min(), t, np.nonzero(m.any(1))[0].max()
 
 
@@ -49,14 +64,14 @@ def setup(name):
     cf = CHARS[name]
     K = key_strict if cf.get('strict_key') else key
     ref = parts(K(S + cf['ref']), 4, rows=1)[0]
-    rs, rt, rb = shirt_top(ref, cf['shirt'], skip=200)          # skip the orange scrunchie
+    rs, rt, rb = shirt_top(ref, cf['shirt'], skip=200, run=cf.get('shirt_run', 0))   # skip the orange scrunchie
     rm = ref[..., 3] > 128
     ref_head_w = max((np.nonzero(rm[y])[0].max() - np.nonzero(rm[y])[0].min()) for y in range(rt, rs - 40) if rm[y].any())
     bodies = parts(K(S + cf['bodies']), cf.get('n', 4), rows=1)
     if cf.get('thicken'):
         from kit_char import thicken_lines
         bodies = [thicken_lines(b, cf['thicken']) for b in bodies]
-    bs, bt, bb = shirt_top(bodies[cf['stand']], cf['shirt'])
+    bs, bt, bb = shirt_top(bodies[cf['stand']], cf['shirt'], run=cf.get('shirt_run', 0))
     k = (bb - bs) / (rb - rs)                                   # body sheet px per reference px
     # the character's skin colour, from the neutral head's lower face
     h0 = np.asarray(Image.open(f'{K3}{name}_head_0.png').convert('RGBA')).astype(np.float32)
@@ -64,7 +79,7 @@ def setup(name):
     st_skin = np.median(lo[sk0][:, :3], 0)
     clean = []
     for b in bodies:
-        b = b.copy(); s, t, _ = shirt_top(b, cf['shirt'])
+        b = b.copy(); s, t, _ = shirt_top(b, cf['shirt'], run=cf.get('shirt_run', 0))
         rowx = np.nonzero(b[s + 3, :, 3] > 128)[0]
         if len(rowx):
             ccx = (rowx.min() + rowx.max()) / 2; w8 = int(0.12 * b.shape[1])
@@ -122,13 +137,18 @@ def setup(name):
             collar[neck | ring | backd | soft, 3] = 0
         clean.append((b, s, collar, t))
     return dict(k=k, ref_head_w=ref_head_w, head_to_shirt=(rs - rt), bodies=clean, head_front=cf.get('head_front'),
-                head_dy=cf.get('head_dy', 0))
+                head_dy=cf.get('head_dy', 0), fit=cf.get('fit', 'width'), ref_chin=cf.get('ref_chin'), ref_top=rt, ref_shirt=rs)
 
 
 def frame(name, st, meta, pi, e, v):
     b, s, collar, t = st['bodies'][pi]
     h = np.asarray(Image.open(f'{K2}talk_{name}3h_{e}_{v}.png').convert('RGBA')).astype(np.float32)
-    sc = st['k'] * st['ref_head_w'] / meta[e]['headw']
+    if st.get('fit') == 'height':
+        # long hair: size the head by hair-top -> chin as measured on the reference (ref_chin, ref px from its top)
+        h0 = (meta[e]['chin'] - meta[e].get('top', 0))
+        sc = st['k'] * (st['ref_chin'] - st['ref_top']) / h0
+    else:
+        sc = st['k'] * st['ref_head_w'] / meta[e]['headw']
     hs = resize(h, sc)
     hb = np.nonzero((hs[..., 3] > 128).any(1))[0].max(); hs[hb - round(9 * sc):, :, 3] = 0   # drop the neck stub's bottom outline
     hm = hs[..., 3] > 128; hx = np.nonzero(hm.any(0))[0]; htop = np.nonzero(hm.any(1))[0].min()
@@ -138,7 +158,12 @@ def frame(name, st, meta, pi, e, v):
     f = np.zeros((H, W, 4), np.float32)
     hx_c = (hx.min() + hx.max()) / 2
     over(f, b, 100, PAD)
-    hy = round(PAD + s - st['k'] * st['head_to_shirt'] - htop) + st.get('head_dy', 0)   # head_dy: per-character nudge (Dirce: chin just above the pearls)
+    if st.get('fit') == 'height':
+        # place by the chin: on the reference it sits (ref_shirt - ref_chin) ref px above the shirt top
+        chin_y = PAD + s - st['k'] * (st['ref_shirt'] - st['ref_chin'])
+        hy = round(chin_y - meta[e]['chin'] * sc) + st.get('head_dy', 0)
+    else:
+        hy = round(PAD + s - st['k'] * st['head_to_shirt'] - htop) + st.get('head_dy', 0)   # head_dy: per-character nudge (Dirce: chin just above the pearls)
     over(f, hs, round(100 + cx - hx_c), hy)
     over(f, collar, 100, PAD)
     hf = st.get('head_front')

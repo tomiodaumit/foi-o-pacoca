@@ -27,6 +27,9 @@ CHARS = {
     # Jorge: ref MAHdtWs5Sb8, heads MAHdtT6XIik: mouth goes in the bare patch inside the goatee, goatee in front
     'jorge': dict(heads='jorge_heads.png', mouths='marcao_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=16,
                   thicken=1, head_thicken=1, goatee=True, nose_pick='top', expr=['neutral', 'offended', 'shocked', 'smug'], rows=2),
+    # Bia: ref MAHdtaGAWz4, heads MAHdtm8PHd8 (long hair)
+    'bia': dict(heads='bia_heads.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3,
+                thicken=1, nose_pick='top', expr=['bored', 'suspicious', 'shocked', 'smug'], rows=2),
     'marcao': dict(heads='marcao_heads.png', mouths='marcao_mouths.png', mouth_w=1.9, mouth_dy=0.45, patch_erode=16,
                    thicken=1, head_thicken=1, mustache=True),
 }
@@ -146,8 +149,8 @@ def build(name):
             cy = mb + cf['mouth_dy'] * (nbot - ntop)            # mouth line just under the mustache
         col = (h[:, int(nx), :3].max(1) < 70) & (h[:, int(nx), 3] > 200)
         chin = int(cy) + 4 + int(np.argmax(col[int(cy) + 4:]))
-        hx = np.nonzero((h[..., 3] > 128).any(0))[0]
-        meta[e] = dict(nose=[round(float(nx)), int(ntop), int(nbot), int(nw)], scale=round(float(sc), 3), chin=chin, headw=int(hx.max() - hx.min()))
+        hx = np.nonzero((h[..., 3] > 128).any(0))[0]; hy_top = int(np.nonzero((h[..., 3] > 128).any(1))[0].min())
+        meta[e] = dict(nose=[round(float(nx)), int(ntop), int(nbot), int(nw)], scale=round(float(sc), 3), chin=chin, headw=int(hx.max() - hx.min()), top=hy_top)
         row = []
         for v, m in zip(VIS, mouths):
             ms = resize(m, sc)
@@ -169,7 +172,7 @@ def build(name):
             bg = Image.new('RGBA', (cw, cw), (128, 128, 128, 255)); bg.alpha_composite(im, ((cw - im.width) // 2, (cw - im.height) // 2))
             sheet.paste(bg, (k * cw, r * cw))
     sheet.convert('RGB').save(f'out/{name}_contact.png')
-    print('ok', name, meta['neutral'])
+    print('ok', name, meta[ex[0]])
 
 
 if __name__ == '__main__':
