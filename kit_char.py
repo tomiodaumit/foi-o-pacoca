@@ -16,6 +16,10 @@ VIS = 'ABCDEFGHX'
 CHARS = {
     # heads: Canva MAHdq0ulK8k, mouths: MAHdq9RlLDE (no lips), reference MAHdqs0KIgk
     'mae': dict(heads='mae_heads.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3, thicken=1),
+    # heads MAHdtNqyTLo (mustache kept, no mouth), mouths MAHdtDUbDME (outlined skin patches: erode them away),
+    # ref MAHdtFADiXg. Lines come out 4 px -> grow the head outlines by 1 px to match Paçoca's 6 px.
+    'marcao': dict(heads='marcao_heads.png', mouths='marcao_mouths.png', mouth_w=1.9, mouth_dy=0.45, patch_erode=16,
+                   thicken=1, head_thicken=1, mustache=True),
 }
 
 
@@ -63,9 +67,31 @@ def thicken(ms, px):
     return out
 
 
+def mustache(h, nbot, nx):
+    """the big dark blob right under the nose"""
+    H, W = h.shape[:2]
+    d = (h[..., :3].max(2) < 70) & (h[..., 3] > 200)
+    solid = ndi.binary_opening(d, iterations=3)
+    lab, k = ndi.label(solid); best = None
+    for i in range(1, k + 1):
+        ys, xs = np.nonzero(lab == i)
+        if ys.max() < nbot + 5 or ys.min() > nbot + 40 or abs(xs.mean() - nx) > 0.15 * W: continue
+        if best is None or len(ys) > best[0]: best = (len(ys), i, ys.max())
+    assert best, 'mustache not found'
+    m = ndi.binary_dilation(lab == best[1], iterations=3) & (h[..., 3] > 0)
+    return m, best[2]
+
+
+def thicken_lines(h, px):
+    d = (h[..., :3].max(2) < 70) & (h[..., 3] > 200)
+    g = ndi.binary_dilation(d, iterations=px) & ~d & (h[..., 3] > 128)
+    out = h.copy(); out[g, :3] = (20, 14, 12); return out
+
+
 def build(name):
     cf = CHARS[name]
     heads = parts(key(S + cf['heads']), 12, rows=3); assert len(heads) == 12
+    if cf.get('head_thicken'): heads = [thicken_lines(h, cf['head_thicken']) for h in heads]
     mouths = [mouth_ink(c, cf['patch_erode']) for c in parts(key(S + cf['mouths']), 9, rows=3)]
     for v, m in zip(VIS, mouths):
         Image.fromarray(m.clip(0, 255).astype(np.uint8)).save(f'{K3}{name}_mouth_{v}.png')
@@ -76,6 +102,10 @@ def build(name):
         nx, ntop, nbot, nw = nose(h)
         sc = cf['mouth_w'] * nw / lineA
         cy = nbot + cf['mouth_dy'] * (nbot - ntop)
+        must = None
+        if cf.get('mustache'):
+            must, mb = mustache(h, nbot, nx)
+            cy = mb + cf['mouth_dy'] * (nbot - ntop)            # mouth line just under the mustache
         col = (h[:, int(nx), :3].max(1) < 70) & (h[:, int(nx), 3] > 200)
         chin = int(cy) + 4 + int(np.argmax(col[int(cy) + 4:]))
         hx = np.nonzero((h[..., 3] > 128).any(0))[0]
@@ -89,6 +119,7 @@ def build(name):
                 ms = resize(m, sc * room / ms.shape[0]); y = round(cy - ms.shape[0] * 0.28)
             ms = thicken(ms, cf.get('thicken', 0))
             f = h.copy(); over(f, ms, round(nx - ms.shape[1] / 2), y)
+            if must is not None: f[must] = h[must]             # mustache stays in front of the mouth
             Image.fromarray(f.clip(0, 255).astype(np.uint8)).save(f'{K2}talk_{name}3h_{e}_{v}.png')
             row.append(f)
         rows.append(row)
