@@ -32,6 +32,9 @@ CHARS = {
     # solid run of black (hair outlines are thin); head sized by HEIGHT (her long hair makes width useless)
     'bia': dict(bodies='bia_bodies.png', ref='bia_ref.png', stand=1, n=2, thicken=1, shirt_run=90, fit='height', ref_chin=199,
                 shirt=lambda c: c.max(2) < 45),
+    # Davi: bodies MAHdtsPxMBc (0 sitting pointing frame-left, 1 standing with the caramel fork); dark-green shirt
+    'davi': dict(bodies='davi_bodies.png', ref='davi_ref.png', stand=1, n=2, thicken=1, strict_key=True,
+                 shirt=lambda c: (c[..., 0] < 60) & (c[..., 1] > 50) & (c[..., 1] < 120) & (c[..., 2] < 80) & (c[..., 1] - c[..., 0] > 35)),
     'marcao': dict(bodies='marcao_bodies.png', ref='marcao_ref.png', stand=2, strict_key=True, thicken=1, crew=True,
                    shirt=lambda c: (c[..., 0] < 70) & (c[..., 1] > 60) & (c[..., 1] < 130) & (c[..., 2] < 90) & (c[..., 1] - c[..., 0] > 35)),
 }

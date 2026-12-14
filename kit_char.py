@@ -30,6 +30,9 @@ CHARS = {
     # Bia: ref MAHdtaGAWz4, heads MAHdtm8PHd8 (long hair)
     'bia': dict(heads='bia_heads.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3,
                 thicken=1, nose_pick='top', expr=['bored', 'suspicious', 'shocked', 'smug'], rows=2),
+    # Davi: ref MAHdtvFzsEo, heads MAHdtjq62Xo
+    'davi': dict(heads='davi_heads.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3,
+                 thicken=1, head_thicken=1, expr=['innocent', 'suspicious', 'shocked', 'smug'], rows=2, caramel='innocent'),
     'marcao': dict(heads='marcao_heads.png', mouths='marcao_mouths.png', mouth_w=1.9, mouth_dy=0.45, patch_erode=16,
                    thicken=1, head_thicken=1, mustache=True),
 }
@@ -127,8 +130,21 @@ def thicken_lines(h, px):
 
 def build(name):
     cf = CHARS[name]
-    ex = cf.get('expr', EXPR)
+    ex = list(cf.get('expr', EXPR))
     heads = parts(key(S + cf['heads']), len(ex), rows=cf.get('rows', 3)); assert len(heads) == len(ex)
+    if cf.get('caramel'):
+        # Davi's clue: a caramel smear at the corner of his mouth, as an extra expression '<base>_caramel'
+        import cv2
+        hc = heads[ex.index(cf['caramel'])].copy()
+        nx_, nt_, nb_, nw_ = nose(hc, cf.get('nose_pick', 'centre'))
+        cx_, cy_ = int(nx_ + 1.05 * nw_), int(nb_ + 1.25 * (nb_ - nt_))
+        rgb = np.ascontiguousarray(hc[..., :3]).astype(np.uint8)
+        pts = np.array([[cx_ - 10, cy_ - 6], [cx_ + 12, cy_ - 9], [cx_ + 16, cy_ + 4], [cx_ + 6, cy_ + 20], [cx_ + 1, cy_ + 9], [cx_ - 9, cy_ + 5]], np.int32)
+        cv2.fillPoly(rgb, [pts], (196, 118, 38), cv2.LINE_AA)                 # caramel
+        cv2.polylines(rgb, [pts], True, (40, 22, 10), 4, cv2.LINE_AA)           # outline like the rest of the art
+        cv2.ellipse(rgb, (cx_ + 3, cy_ - 3), (4, 2), 20, 0, 360, (250, 215, 150), -1, cv2.LINE_AA)   # shine
+        hc[..., :3] = rgb
+        heads.append(hc); ex.append(cf['caramel'] + '_caramel')
     if cf.get('head_thicken'): heads = [thicken_lines(h, cf['head_thicken']) for h in heads]
     mouths = [mouth_ink(c, cf['patch_erode']) for c in parts(key(S + cf['mouths']), 9, rows=3)]
     for v, m in zip(VIS, mouths):
