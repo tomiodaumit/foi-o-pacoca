@@ -19,14 +19,14 @@ def scene():
     d_fridge = Char('dirce', 0, 'shocked', 545, 1160, 800, shadow=(290, 26))   # right beside the open fridge door
     # sofa: Davi sits on the middle cushion (seat top ~1185), legs dangle; Dirce stands on the floor in front-left,
     # so Davi's pointing arm (pose 0) is hidden behind her until she leaves the shot; Paçoca lies on the floor far left
-    DV = (625, 1395, 640)
+    DV = (760, 1395, 640)       # right cushion
     davi_inn = Char('davi', 2, 'innocent', *DV, shadow=(240, 22))      # pose 2: hands on knees (no pointing)
     davi_shk = Char('davi', 0, 'shocked', *DV, shadow=(240, 22))
-    DS = (405, 1665, 1010)
+    DS = (250, 1665, 1010)      # standing on the left, clear of Davi
     d_neu = Char('dirce', 0, 'neutral', *DS, shadow=(340, 32))
     d_sus = Char('dirce', 0, 'suspicious', *DS, shadow=(340, 32))
     d_shk = Char('dirce', 0, 'shocked', *DS, shadow=(340, 32))
-    PL = (150, 1610, 250)
+    PL = (505, 1660, 330)       # lying on the floor at the front, between them
     pac_lie = Char('pac', 2, 'unimpressed', *PL, shadow=(260, 26))
     # Paçoca's confessional: alone, sitting on the middle cushion
     pac_c = Char('pac', 0, 'neutral', 472, 1203, 400, shadow=(260, 26))
@@ -59,12 +59,12 @@ def scene():
     t += 1.6
     # 3 sofa two-shot: Dirce asks sweetly
     a = t + 0.25
-    shots.append(dict(t0=t, t1=a + L['EP1-D02'] + 0.25, set=SOFA, cam=(470, 1120, 1.08), trans='dissolve',
+    shots.append(dict(t0=t, t1=a + L['EP1-D02'] + 0.25, set=SOFA, cam=(472, 880, 1.05), trans='dissolve',
                       chars=[pac_lie, davi_inn, d_neu], talk=[line(d_neu, 'EP1-D02', a)]))
     t = shots[-1]['t1']
     # 4 Davi over Dirce's shoulder: "Que pudim, vó? Aquele com calda? Não vi não."
     a = t + 0.2
-    shots.append(dict(t0=t, t1=a + L['EP1-V03'] + 0.2, set=SOFA, cam=head(davi_inn, 0.80, dx=-40, dy=150, z=1.9), trans='dissolve',
+    shots.append(dict(t0=t, t1=a + L['EP1-V03'] + 0.2, set=SOFA, cam=head(davi_inn, 0.80, dx=-70, dy=150, z=1.9), trans='dissolve',
                       chars=[davi_inn, d_neu], talk=[line(davi_inn, 'EP1-V03', a)]))
     t = shots[-1]['t1']
     # 5 Dirce close-up: "Eu não falei que tinha calda." snap on "calda"
@@ -75,7 +75,7 @@ def scene():
     t = shots[-1]['t1']
     # 6 Davi panics and points at the dog (Dirce out of this shot so the arm shows; it points frame-left at Paçoca)
     a = t + 0.15
-    shots.append(dict(t0=t, t1=a + L['EP1-V05'] + 0.1, set=SOFA, cam=(560, 1090, 1.45), trans='dissolve',
+    shots.append(dict(t0=t, t1=a + L['EP1-V05'] + 0.1, set=SOFA, cam=(640, 1080, 1.45), trans='dissolve',
                       chars=[davi_shk], talk=[line(davi_shk, 'EP1-V05', a)]))
     t = shots[-1]['t1']
     # 7 Dirce: "PAÇOCA!"
