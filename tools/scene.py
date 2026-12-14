@@ -26,8 +26,9 @@ class Char:
     """talk entries: (char, clip key, timeline time where the clip segment starts, segment start, segment end).
     a puppet on the set. frame path: public/kit2/talk_<c>3f<pose>_<expr>_<V>.png. (x, y) = world position of the
     bottom centre of the figure's bounding box, h = height in world px."""
-    def __init__(self, c, pose, expr, x, y, h, flip=False):
+    def __init__(self, c, pose, expr, x, y, h, flip=False, shadow=None):
         self.c, self.pose, self.expr, self.x, self.y, self.h, self.flip = c, pose, expr, x, y, h, flip
+        self.shadow = shadow          # (width, height) of a soft contact shadow under the figure, world px
         a = img(self.path('X'))[..., 3] > 128
         ys = np.nonzero(a.any(1))[0]; xs = np.nonzero(a.any(0))[0]
         self.bb = (xs.min(), ys.min(), xs.max(), ys.max())
@@ -45,6 +46,17 @@ class Char:
     def head_world(self, frac=0.82):
         """world point near the face (for framing close-ups)"""
         return self.x, self.y - self.h * frac
+
+
+def shadow_sprite(w, h):
+    k = f'shadow{w}x{h}'
+    if k not in _cache:
+        W, H = int(w * 1.6), int(h * 3)
+        m = np.zeros((H, W), np.float32); cv2.ellipse(m, (W // 2, H // 2), (w // 2, h // 2), 0, 0, 360, 1.0, -1)
+        m = cv2.GaussianBlur(m, (0, 0), h * 0.35)
+        sp = np.zeros((H, W, 4), np.uint8); sp[..., :3] = (40, 30, 60); sp[..., 3] = (m * 110).astype(np.uint8)
+        _cache[k] = sp
+    return _cache[k]
 
 
 def cam_matrix(cx, cy, z):
@@ -81,6 +93,9 @@ def render_shot(shot, t_global, set_img):
                 if a <= tf < b:
                     fi = int(tf * FPS); s = VIS[key]
                     if 0 <= fi < len(s): v = s[fi]
+        if ch.shadow:
+            sp = shadow_sprite(*ch.shadow); H, W = sp.shape[:2]
+            draw(out, sp, compose(C, np.array([[1, 0, ch.x - W / 2], [0, 1, ch.y - H / 2]], np.float32)))
         draw(out, img(ch.path(v)), compose(C, ch.place()))
     return out
 
@@ -116,11 +131,16 @@ def run(scene, out_path):
 def test_pudim():
     """Ep. 1 test: Mãe accuses -> Paçoca deadpan. Set: Canva MAHdoNbP6ZI (sofa, vertical)."""
     A = 'public/audio/pacoca/'
-    pac = Char('pac', 0, 'neutral', 215, 1300, 400)                 # sitting on the left cushion
-    pac_un = Char('pac', 0, 'unimpressed', 215, 1300, 400)
-    pac_sm = Char('pac', 0, 'smug', 215, 1300, 400)
-    mae_ang = Char('mae', 1, 'angry', 640, 1650, 1060)              # standing in front of the sofa, pointing at him
-    mae_sus = Char('mae', 2, 'suspicious', 640, 1650, 1060)
+    # Paçoca sits ON the left seat cushion: the cushion's top surface runs y 1160 (back) - 1210 (front edge)
+    PX, PY, PH = 165, 1203, 380
+    pac = Char('pac', 0, 'neutral', PX, PY, PH, shadow=(250, 26))
+    pac_un = Char('pac', 0, 'unimpressed', PX, PY, PH, shadow=(250, 26))
+    pac_sm = Char('pac', 0, 'smug', PX, PY, PH, shadow=(250, 26))
+    # Mãe stands on the floor in front of the sofa (closer to camera, so taller); her fingertip (pose 1) ends just
+    # short of his face: tip at about (300, 940) in world px
+    MX, MY, MH = 575, 1655, 1180
+    mae_ang = Char('mae', 1, 'angry', MX, MY, MH, shadow=(380, 34))
+    mae_sus = Char('mae', 2, 'suspicious', MX, MY, MH, shadow=(380, 34))
     hp = pac.head_world(0.78); hm = mae_ang.head_world(0.86)
     WIDE = (472, 1100, 1.0)
     PAC_CU = (hp[0] + 40, hp[1] + 40, 2.3)          # close-up on his face
