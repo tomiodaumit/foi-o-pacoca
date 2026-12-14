@@ -109,17 +109,15 @@ def scene():
     audio.append(('public/audio/sfx/sfx_squeak.wav', shots[-1]['t0'] + 0.05, 0, 0.6, 0.25))   # sofa creaks as she sits
     # 13 Paçoca: "Eu queria era o pudim."
     a = t + 0.25
-    shots.append(dict(t0=t, t1=a + L['EP1-P10'] + 0.7, set=SOFA, cam=head(pac_b, 0.78, dy=60, z=2.4), trans='dissolve', push=0.04,
+    shots.append(dict(t0=t, t1=a + L['EP1-P10'] + 2.2, set=SOFA, cam=head(pac_b, 0.78, dy=60, z=2.4), trans='dissolve', push=0.04,
                       chars=[pac_b, d_sit], talk=[line(pac_b, 'EP1-P10', a)]))
     t = shots[-1]['t1']
     # beds: music all through, room tone per set
     audio.append(('public/audio/music/music_pacoca.wav', 0, 0, t, 0.11))
     for sh in shots:
         if 'set' in sh:
-            amb = 'amb_kitchen.wav' if sh['set'] in (KIT, EAT) else 'amb_living.wav'
-            d = sh['t1'] - sh['t0']; o = sh['t0'] % max(0.1, 28.4 - d)              # continue the bed from where the timeline is, not from its start each shot
-            audio.append(('public/audio/amb/' + amb, sh['t0'], o, o + sh['t1'] - sh['t0'], 0.38))
-            if sh['set'] == SOFA:           # the living room has a ceiling fan
-                f = sh['t0'] % max(0.1, 7.9 - d)
-                audio.append(('public/audio/sfx/sfx_fanhum.wav', sh['t0'], f, f + sh['t1'] - sh['t0'], 0.10))
-    return dict(set=None, shots=shots, audio=audio, bug=K + 'bug.png', fade=0.25)
+            # user 2026-12-14: no fridge noise. Every room bed had a ~110-120 Hz hum (kitchen, fan, living room), so: no
+            # kitchen bed, no fan hum; only the living-room bed with the hum filtered out (high-pass 250 Hz), quieter
+            d = sh['t1'] - sh['t0']; o = sh['t0'] % max(0.1, 28.4 - d)
+            audio.append(('public/audio/amb/amb_living.wav', sh['t0'], o, o + d, 0.3, 'highpass=f=250:poles=2,highpass=f=250:poles=2'))
+    return dict(set=None, shots=shots, audio=audio, bug=K + 'bug.png', fade=1.6, vfade=0.7)
