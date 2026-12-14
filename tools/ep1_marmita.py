@@ -20,9 +20,9 @@ def scene():
     # kitchen: Bia standing right beside the open fridge (door x 0-435), phone in hand
     b_fridge = Char('bia2', 2, 'shocked', 600, 1230, 900, shadow=(300, 26))
     # sofa: Davi sits on the right cushion; Bia stands on the floor on the left, clear of him; Paçoca lies in front
-    DV = (760, 1395, 640)
+    DV = (760, 1440, 840)      # user 2026-12-14: Davi looked tiny next to Paçoca -> adult size
     davi = {e: Char('davi2', 0, e, *DV, shadow=(240, 22)) for e in ['innocent', 'suspicious', 'shocked', 'smug']}
-    davi_pt = Char('davi2', 1, 'shocked', DV[0] - 35, DV[1], DV[2], shadow=(240, 22))   # pose 1: pointing frame-left at Paçoca;
+    davi_pt = Char('davi2', 1, 'shocked', DV[0] - 46, DV[1], DV[2], shadow=(240, 22))   # pose 1: pointing frame-left at Paçoca;
     # its box includes the arm, so x is shifted 35 px left to keep his legs exactly where pose 0 has them
     BS = (215, 1665, 1060)
     bia = {e: Char('bia2', 2, e, *BS, shadow=(340, 32)) for e in ['bored', 'suspicious', 'shocked', 'smug']}
@@ -42,18 +42,18 @@ def scene():
         audio.append((A + key + '.wav', at, 0, None, 1.0))
         return (ch, key, at, 0.0, L[key])
 
-    def say(ch, key, cam, t, chars=None, gap=0.12, tail=0.12, **kw):
+    def say(ch, key, cam, t, chars=None, gap=0.06, tail=0.06, **kw):   # tight: user wants more energy
         a = t + gap
         shots.append(dict(t0=t, t1=a + L[key] + tail, set=kw.pop('set', SOFA), cam=cam, trans=kw.pop('trans', 'dissolve'),
                           chars=chars or [ch], talk=[line(ch, key, a)], **kw))
         return shots[-1]['t1']
 
-    DCU = lambda e: head(davi[e], 0.80, dx=-40, dy=120, z=1.9)      # Davi close-up
+    DCU = lambda e: head(davi[e], 0.80, dx=-40, dy=150, z=1.75)      # Davi close-up
     BCU = lambda e: head(bia[e], 0.86, dx=60, dy=110, z=1.9)        # Bia close-up (waist up)
     TWO = (480, 1130, 1.0)
 
     # 1 hook: kitchen, Bia at the open fridge; snap on "strogonoff"
-    t = say(b_fridge, 'EP1M-B01', (470, 820, 1.35), 0.0, set=KIT, trans=None, snap=(0.12 + 1.6, 1.15), push=0.06, tail=0.2)
+    t = say(b_fridge, 'EP1M-B01', (470, 820, 1.35), 0.0, set=KIT, trans=None, snap=(0.06 + 1.45, 1.15), push=0.06, tail=0.15)
     # 2 sofa two-shot: "Que strogonoff?"
     t = say(davi['innocent'], 'EP1M-V01', TWO, t, chars=[pac_lie, davi['innocent'], bia['suspicious']])
     t = say(bia['suspicious'], 'EP1M-B02', BCU('suspicious'), t, chars=[bia['suspicious']])
@@ -62,16 +62,16 @@ def scene():
     t = say(davi['smug'], 'EP1M-V03', DCU('smug'), t)
     t = say(bia['bored'], 'EP1M-B04', BCU('bored'), t, chars=[bia['bored']], tail=0.4)
     # Davi panics and points at Paçoca on the floor (Bia out of shot, so the arm reads clearly)
-    t = say(davi_pt, 'EP1M-V04', (590, 1080, 1.25), t, chars=[pac_lie, davi_pt], snap=(0.12 + 0.55, 1.15))
+    t = say(davi_pt, 'EP1M-V04', (615, 1060, 1.12), t, chars=[pac_lie, davi_pt], snap=(0.06 + 0.5, 1.15))
     t = say(bia['suspicious'], 'EP1M-B05', TWO, t, chars=[pac_lie, davi['innocent'], bia['suspicious']])
-    t = say(davi['smug'], 'EP1M-V05', DCU('smug'), t)
-    t = say(bia['bored'], 'EP1M-B06', BCU('bored'), t, chars=[bia['bored']])
+    t = say(davi['smug'], 'EP1M-V05', DCU('smug'), t, snap=(0.06 + 0.9, 1.12))
+    t = say(bia['bored'], 'EP1M-B06', BCU('bored'), t, chars=[bia['bored']], snap=(0.06 + 0.9, 1.12))
     t = say(davi['innocent'], 'EP1M-V06', DCU('innocent'), t, tail=0.3)
     # Paçoca on the floor, unimpressed (reaction)
-    shots.append(dict(t0=t, t1=t + 1.0, set=SOFA, cam=head(pac_lie, 0.78, dx=30, dy=60, z=2.3), trans='dissolve', chars=[pac_lie]))
-    t += 1.0
+    shots.append(dict(t0=t, t1=t + 0.6, set=SOFA, cam=head(pac_lie, 0.78, dx=30, dy=60, z=2.3), trans='dissolve', chars=[pac_lie]))
+    t += 0.6
     # Paçoca's confessional: medium, then glide to a close-up for the punch ("Tá com fome, gata?")
-    a = t + 0.2; split = a + 4.2
+    a = t + 0.2; split = a + 6.7      # glide in on "Tá com fome, gata?"
     MED = head(pac_c['neutral'], 0.7, dy=170, z=1.55); CU = head(pac_c['neutral'], 0.78, dy=60, z=2.3)
     shots.append(dict(t0=t, t1=split, set=SOFA, cam=MED, trans='dissolve', push=0.05, chars=[pac_c['neutral']],
                       talk=[line(pac_c['neutral'], 'EP1M-P01', a)]))
@@ -79,29 +79,29 @@ def scene():
                       chars=[pac_c['unimpressed']], talk=[(pac_c['unimpressed'], 'EP1M-P01', a, 0, L['EP1M-P01'])]))
     t = shots[-1]['t1']
     # Bia finds the story: close-up, then the phone fills the frame from "o boy cozinhou pra mim"
-    a = t + 0.15; cut = a + 3.55
+    a = t + 0.15; cut = a + 3.35
     shots.append(dict(t0=t, t1=cut, set=SOFA, cam=BCU('shocked'), trans='dissolve', chars=[bia['shocked']],
                       talk=[line(bia['shocked'], 'EP1M-B07', a)]))
-    shots.append(dict(t0=cut, t1=a + L['EP1M-B07'] + 0.6, card=K + 'story_marmita.png', trans='dissolve'))
+    shots.append(dict(t0=cut, t1=a + L['EP1M-B07'] + 0.35, card=K + 'story_marmita.png', trans='dissolve'))
     t = shots[-1]['t1']
     t = say(davi['shocked'], 'EP1M-V07', DCU('shocked'), t)
-    t = say(bia['smug'], 'EP1M-B08', BCU('smug'), t, chars=[bia['smug']], snap=(0.12 + L['EP1M-B08'] - 0.55, 1.15))
+    t = say(bia['smug'], 'EP1M-B08', BCU('smug'), t, chars=[bia['smug']], snap=(0.06 + L['EP1M-B08'] - 0.55, 1.15))
     t = say(bia['smug'], 'EP1M-B09', BCU('smug'), t, chars=[bia['smug']], trans='glide', glide_from=BCU('smug'), tail=0.05)
-    t = say(davi['shocked'], 'EP1M-V08', DCU('shocked'), t, snap=(0.12 + 1.2, 1.18))
+    t = say(davi['shocked'], 'EP1M-V08', DCU('shocked'), t, snap=(0.06 + 1.12, 1.18))
     # Bia's reply, read over the phone (typing, then sent)
     a = t + 0.2
-    shots.append(dict(t0=t, t1=a + L['EP1M-B10'] + 0.5, card=K + 'story_marmita_reply.png', trans='dissolve'))
+    shots.append(dict(t0=t, t1=a + L['EP1M-B10'] + 0.35, card=K + 'story_marmita_reply.png', trans='dissolve'))
     audio.append((A + 'EP1M-B10.wav', a, 0, None, 1.0))
     audio.append((X + 'sfx_typing.wav', t + 0.05, 0, 1.8, 0.35))
     audio.append((X + 'sfx_sent.wav', a + L['EP1M-B10'] + 0.05, 0, None, 0.5))
     t = shots[-1]['t1']
     # button: Paçoca to camera, smug; hold, soft fade
     a = t + 0.25
-    shots.append(dict(t0=t, t1=a + L['EP1M-P02'] + 2.0, set=SOFA, cam=CU, trans='dissolve', push=0.04,
+    shots.append(dict(t0=t, t1=a + L['EP1M-P02'] + 1.6, set=SOFA, cam=CU, trans='dissolve', push=0.04,
                       chars=[pac_c['smug']], talk=[line(pac_c['smug'], 'EP1M-P02', a)]))
     t = shots[-1]['t1']
     # beds: music all through; living-room tone with the hum filtered out (no kitchen bed, no fan: no hum)
-    audio.append(('public/audio/music/music_pacoca.wav', 0, 0, None, 0.11, f'aloop=loop=1:size={60 * 44100},atrim=0:{t:.2f}'))   # 60 s bed, looped once
+    audio.append(('public/audio/music/music_pacoca.wav', 0, 0, None, 0.14, f'aloop=loop=1:size={60 * 44100},atrim=0:{t:.2f}'))   # 60 s bed, looped once
     for sh in shots:
         if 'set' in sh:
             d = sh['t1'] - sh['t0']; o = sh['t0'] % max(0.1, 28.4 - d)
