@@ -23,7 +23,8 @@ Canva IDs, per-episode notes), `claude/handoff-pacoca.md`, `claude/Formato do Ep
 - Adults only (Bia 22, Davi 19), adult humour, 2–3 swears per episode, bleeped (`tools/bake_bleep.py ... 0.2`).
 - 61+ s per episode; no title/end cards, no audience, no name tags, faint logo, soft ending.
 - Paçoca: voice rNNT4bjZrU5AEFnkWCUO, stability 0.4, similarity 0.75, no mood tags; he ends each episode with a
-  personal line to the viewer in a personality pose.
+  personal line to the viewer in a personality pose. Whenever Paçoca talks, frame him CLOSE (user 2026-12-15: head-and-chest,
+  cam z ≈ 2.3, gliding to ≈ 3.0 on the punch). Props only when the story calls for them (no popcorn by default).
 - Seated characters' feet touch the floor; a pointing finger stops at the person accused; no overlapping characters.
 - Estimate ElevenLabs credits before generating; ask before deleting anything.
 

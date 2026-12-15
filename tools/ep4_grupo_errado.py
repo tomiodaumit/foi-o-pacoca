@@ -19,7 +19,7 @@ def dur(key):
 def scene():
     KIT, SOFA = S + 'set_kitchen_closed.png', S + 'set_sofa.png'
     # living room: Paçoca naps on the LEFT cushion, Dirce on the right (her point goes left, to him); feet on the floor
-    Dst = lambda e: fit('dirce', 6, e, 730, 1665, 1070, 4, shadow=(300, 30), blink='blink')       # standing, recording
+    Dst = lambda e: fit('dirce', 6, e, 730, 1665, 1070, 4, shadow=(300, 30))       # standing, recording; no blink (user)
     Dsit = lambda pose, e: fit('dirce', pose, e, 735, 1500, 760, 1, shadow=(220, 20), blink='blink')
     P = lambda pose, e: fit('pac', pose, e, 265, 1203, 400, 0, shadow=(260, 26), blink='blink')
     nap = Char('pac', 0, 'blink', 265, 1203, 400, shadow=(260, 26))        # eyes shut: "eu tava dormindo"
@@ -75,7 +75,7 @@ def scene():
             snap=(0.06 + L['EP4-D08'] - 0.75, 1.1), tail=0.3)
     # Paçoca's confessional: secret lean, glide in on "E concordo com a parte do pavê"
     a = t + 0.2; split = a + 8.45
-    MED = head(P(0, 'neutral'), 0.7, dy=170, z=1.55); PCU = head(P(0, 'neutral'), 0.78, dy=60, z=2.3)
+    MED = head(P(0, 'neutral'), 0.78, dy=90, z=2.3); PCU = head(P(0, 'neutral'), 0.82, dy=20, z=3.0)   # zoomed in (user)
     shots.append(dict(t0=t, t1=split, set=SOFA, cam=MED, trans='dissolve', push=0.05, chars=[P(5, 'smug')],
                       talk=[line(P(5, 'smug'), 'EP4-P01', a)]))
     shots.append(dict(t0=split, t1=a + L['EP4-P01'] + 0.4, set=SOFA, cam=PCU, trans='glide', glide_from=MED, push=0.04,
@@ -87,13 +87,12 @@ def scene():
     t = say(Nph('suspicious'), 'EP4-N05', SCU(Nph('suspicious')), t, set=KIT, tail=0.15)
     t = card('chat_grupo_joinha.png', 'EP4-D10', t, tail=0.8)
     t = say(Nph('shocked'), 'EP4-N06', SCU(Nph('shocked')), t, set=KIT, snap=(0.06 + 0.5, 1.12), tail=0.35)
-    # button, to camera: secret lean, then the popcorn lounge on "Pela comida!"
+    # button, to camera: secret lean, then a paw on his chest, delighted, on "Pela comida!" (no popcorn: user)
     a = t + 0.2; pop = a + 8.1
-    WIDE = head(P(4, 'neutral'), 0.55, dy=40, z=2.05)
     shots.append(dict(t0=t, t1=pop, set=SOFA, cam=PCU, trans='dissolve', push=0.05,
                       chars=[P(5, 'smug')], talk=[line(P(5, 'smug'), 'EP4-P02', a)]))
-    shots.append(dict(t0=pop, t1=a + L['EP4-P02'] + 1.8, set=SOFA, cam=WIDE, trans='dissolve', push=0.04,
-                      chars=[P(4, 'neutral')], talk=[(P(4, 'neutral'), 'EP4-P02', a, 0, L['EP4-P02'])]))
+    shots.append(dict(t0=pop, t1=a + L['EP4-P02'] + 1.8, set=SOFA, cam=PCU, trans='dissolve', push=0.04,
+                      chars=[P(1, 'happy')], talk=[(P(1, 'happy'), 'EP4-P02', a, 0, L['EP4-P02'])]))
     t = shots[-1]['t1']
     audio.append(('public/audio/music/music_pacoca.wav', 0, 0, None, 0.14, f'aloop=loop=1:size={60 * 44100},atrim=0:{t:.2f}'))
     for sh in shots:
