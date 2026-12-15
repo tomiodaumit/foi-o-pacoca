@@ -2,8 +2,8 @@
 "filha da puta", Paçoca "caralho"), no cards / audience / name tags, faint logo, soft ending.
 Cast: Tia Neide, Mãe Cláudia (puppet 'mae'), Paçoca. Script: Claude Doc S26hWHiHB3GDUMzbiPEAAN (Ep. 6).
 Voices: flow 0K5pEJ68TbEXQGXm734K, cut by tools/split_takes_ep6.py. Chat close-ups: tools/chat_card_ep6.py.
-Art: Cláudia poses 0 sit, 4 sit arms crossed, 5 sit hand on chest, 6 stand karaoke mic + beer (MAHd1GVIKQs);
-heads EXPR + blink/look_right/look_left/look_down (derived). Neide poses 5 sit reading phone, 6 sit relaxed point
+Art: new-style Cláudia puppet 'mae2' (user: old head lines too thick): heads Canva MAHd12AK89k + derived blink/gaze;
+poses 0 sit arms crossed, 1 sit hand on chest, 2 stand karaoke mic + beer (MAHd1GVIKQs). Neide poses 5 sit reading phone, 6 sit relaxed point
 left, 7 sit filming + chope (MAHd1GI5jN8). Boteco set MAHd1JNowN4.
 render: python3 tools/scene.py ep6_grupo_familia "out/Foi o Pacoca Ep6 O Grupo da Familia.mp4" """
 import subprocess
@@ -20,11 +20,11 @@ def dur(key):
 def scene():
     SOFA, BAR = S + 'set_sofa.png', S + 'set_boteco.png'
     # sofa: Cláudia left, Paçoca on the middle cushion, Neide right; feet on the floor (y 1500)
-    C = lambda pose, e: fit('mae', pose, e, 195, 1500, 880, 0, shadow=(220, 20), blink='blink')
+    C = lambda pose, e: fit('mae2', pose, e, 195, 1500, 850, 0, shadow=(220, 20), blink='blink')
     N = lambda pose, e: fit('neide', pose, e, 765, 1500, 800, 0, shadow=(230, 20), blink='blink')
     P = lambda pose, e: fit('pac', pose, e, 478, 1203, 350, 0, shadow=(240, 26), blink='blink')
     # boteco flashback: Cláudia at the karaoke corner, Neide on a chair at the front table, filming
-    Cbar = lambda e: fit('mae', 6, e, 690, 1330, 820, 2, shadow=(260, 26))
+    Cbar = lambda e: fit('mae2', 2, e, 690, 1330, 820, 2, shadow=(260, 26))
     Nbar = lambda e: fit('neide', 7, e, 560, 1130, 560, 0, shadow=(200, 18))
 
     def head(c, f=0.86, dx=0, dy=0, z=2.0):          # camera kept inside the 944-wide sets
@@ -55,20 +55,20 @@ def scene():
     pac = P(0, 'neutral')
 
     # hook: all three on the sofa; Neide reading her phone
-    t = say(N(5, 'smug'), 'EP6-N01', TWO, 0.0, chars=[C(0, 'look_right'), pac, N(5, 'smug')], trans=None, push=0.06)
-    t = say(C(5, 'smug'), 'EP6-C01', CU(C(5, 'smug')), t, snap=(0.06 + 0.5, 1.1))
+    t = say(N(5, 'smug'), 'EP6-N01', TWO, 0.0, chars=[C(1, 'look_right'), pac, N(5, 'smug')], trans=None, push=0.06)
+    t = say(C(1, 'smug'), 'EP6-C01', CU(C(1, 'smug')), t, snap=(0.06 + 0.5, 1.1))
     # the message, read line by line (what she reads is seen)
     audio.append((X + 'sfx_ping.wav', t, 0, None, 0.45))
     t = card('chat_ep6_1.png', 'EP6-N02', t)
-    t = say(C(4, 'determined'), 'EP6-C02', CU(C(4, 'determined')), t)
+    t = say(C(0, 'determined'), 'EP6-C02', CU(C(0, 'determined')), t)
     t = card('chat_ep6_2.png', 'EP6-N03', t)
     t = say(C(0, 'scared'), 'EP6-C03', CU(C(0, 'scared'), 1.95), t, snap=(0.06 + 0.5, 1.15), tail=0.2)
     t = card('chat_ep6_3.png', 'EP6-N04', t, tail=0.6)
-    t = say(C(5, 'embarrassed'), 'EP6-C04', CU(C(5, 'embarrassed')), t)
+    t = say(C(1, 'embarrassed'), 'EP6-C04', CU(C(1, 'embarrassed')), t)
     t = say(N(5, 'look_left'), 'EP6-N05', CU(N(5, 'look_left')), t)
-    t = say(C(4, 'angry'), 'EP6-C05', CU(C(4, 'angry'), 1.9), t, snap=(0.06 + L['EP6-C05'] - 0.9, 1.15))
+    t = say(C(0, 'angry'), 'EP6-C05', CU(C(0, 'angry'), 1.9), t, snap=(0.06 + L['EP6-C05'] - 0.9, 1.15))
     # blame: Neide points (relaxed) at Paçoca on the middle cushion
-    t = say(N(6, 'innocent'), 'EP6-N06', TWO, t, chars=[C(4, 'look_right'), P(0, 'unimpressed'), N(6, 'innocent')], tail=0.3)
+    t = say(N(6, 'innocent'), 'EP6-N06', TWO, t, chars=[C(0, 'look_right'), P(0, 'unimpressed'), N(6, 'innocent')], tail=0.3)
     # Paçoca's confessional, close (user: zoom in when he talks); glide in on "karaokê de sofrência"
     a = t + 0.2; split = a + 5.0
     MED = head(P(0, 'neutral'), 0.78, dy=90, z=2.3); PCU = head(P(0, 'neutral'), 0.82, dy=20, z=3.0)
@@ -90,10 +90,10 @@ def scene():
     # button, back on the sofa
     t = say(C(0, 'suspicious'), 'EP6-C07', CU(C(0, 'suspicious')), t, gap=0.2)
     t = say(N(0, 'innocent'), 'EP6-N07', CU(N(0, 'innocent')), t, gap=0.7)
-    t = say(C(4, 'unimpressed'), 'EP6-C08', CU(C(4, 'unimpressed')), t)
+    t = say(C(1, 'smug'), 'EP6-C08', CU(C(1, 'smug')), t)
     t = say(N(0, 'innocent'), 'EP6-N08', CU(N(0, 'innocent')), t, gap=0.3)
-    t = say(C(0, 'smug'), 'EP6-C09', TWO, t, chars=[C(0, 'smug'), P(0, 'neutral'), N(0, 'look_left')], gap=0.4)
-    t = say(N(0, 'smug'), 'EP6-N09', TWO, t, chars=[C(0, 'look_right'), P(0, 'neutral'), N(0, 'smug')], tail=0.3)
+    t = say(C(1, 'smug'), 'EP6-C09', TWO, t, chars=[C(1, 'smug'), P(0, 'neutral'), N(0, 'look_left')], gap=0.4)
+    t = say(N(0, 'smug'), 'EP6-N09', TWO, t, chars=[C(1, 'look_right'), P(0, 'neutral'), N(0, 'smug')], tail=0.3)
     # Paçoca to the viewer, close: secret lean, then paws crossed, smug (user didn't like the tongue-out face here)
     a = t + 0.2; end = a + L['EP6-P03'] + 0.05
     shots.append(dict(t0=t, t1=end, set=SOFA, cam=PCU, trans='dissolve', push=0.06,

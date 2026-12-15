@@ -18,6 +18,11 @@ CHARS = {
     'mae': dict(heads='mae_heads_all.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3, thicken=1, head_thin=4,   # user: head outline too thick (face contour ~12 px -> ~4 px; the head art is small and scaled up)
                 expr=EXPR + ['blink', 'look_right', 'look_left', 'look_down'], rows=5),   # + derived from her neutral (mae_heads3d.png);
                 # Canva heads 2 MAHd1O_EaSI not used: different skin/eyes/no nose (use scared / happy / suspicious instead)
+    'mae2': dict(heads='mae2_heads_all.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3, thicken=0, nose_min=20,   # her new nose is a tiny circle
+                 expr=['neutral', 'smug', 'determined', 'scared', 'embarrassed', 'angry', 'happy', 'suspicious',
+                       'blink', 'look_right', 'look_left', 'look_down'], rows=4),
+    # new-style Cláudia (user 2026-12-15: old head lines too thick): Canva MAHd12AK89k (thin lines, matches her new
+    # bodies) + blink/gaze derived from its neutral head (mae2_heads3d.png). Bodies: kit_char_body 'mae2'.
     # heads MAHdtNqyTLo (mustache kept, no mouth), mouths MAHdtDUbDME (outlined skin patches: erode them away),
     # ref MAHdtFADiXg. Lines come out 4 px -> grow the head outlines by 1 px to match Paçoca's 6 px.
     # rotating cast (light puppet): 4 heads (2x2), shared mouth sheet. Dirce: ref MAHdtYYabD4, heads MAHdtbtMPTM
@@ -54,7 +59,7 @@ CHARS = {
 }
 
 
-def nose(h, pick='centre'):
+def nose(h, pick='centre', min_area=150):
     """enclosed skin-coloured blob, centred, in the lower middle of the face (not the eyes: they are white)"""
     H, W = h.shape[:2]
     dark = (h[..., :3].max(2) < 70) & (h[..., 3] > 200)
@@ -65,7 +70,7 @@ def nose(h, pick='centre'):
     best = None
     for i in range(1, k + 1):
         ys, xs = np.nonzero(lab == i); a = len(ys)
-        if a < 150 or a > 0.02 * H * W: continue
+        if a < min_area or a > 0.02 * H * W: continue
         cx, cy = xs.mean(), ys.mean()
         if abs(cx - W / 2) > 0.12 * W or not (0.45 * H < cy < 0.8 * H): continue
         cand = (cx, ys.min(), ys.max(), xs.max() - xs.min() + 1)
@@ -173,7 +178,7 @@ def build(name):
         # Davi's clue: a caramel smear at the corner of his mouth, as an extra expression '<base>_caramel'
         import cv2
         hc = heads[ex.index(cf['caramel'])].copy()
-        nx_, nt_, nb_, nw_ = nose(hc, cf.get('nose_pick', 'centre'))
+        nx_, nt_, nb_, nw_ = nose(hc, cf.get('nose_pick', 'centre'), cf.get('nose_min', 150))
         cx_, cy_ = int(nx_ + 1.05 * nw_), int(nb_ + 1.25 * (nb_ - nt_))
         rgb = np.ascontiguousarray(hc[..., :3]).astype(np.uint8)
         pts = np.array([[cx_ - 10, cy_ - 6], [cx_ + 12, cy_ - 9], [cx_ + 16, cy_ + 4], [cx_ + 6, cy_ + 20], [cx_ + 1, cy_ + 9], [cx_ - 9, cy_ + 5]], np.int32)
@@ -190,7 +195,7 @@ def build(name):
     meta, rows = {}, []
     for i, (e, h) in enumerate(zip(ex, heads)):
         Image.fromarray(h.clip(0, 255).astype(np.uint8)).save(f'{K3}{name}_head_{i}.png')
-        nx, ntop, nbot, nw = nose(h, cf.get('nose_pick', 'centre'))
+        nx, ntop, nbot, nw = nose(h, cf.get('nose_pick', 'centre'), cf.get('nose_min', 150))
         sc = cf['mouth_w'] * nw / lineA
         cy = nbot + cf['mouth_dy'] * (nbot - ntop)
         must = None
