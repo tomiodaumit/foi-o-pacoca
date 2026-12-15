@@ -54,7 +54,7 @@ def scene():
 
     # hook: Dirce leans in and whispers; snap on "namorada"
     t = say(Dsit(3, 'whisper'), 'EP2-D01', CU(Dsit(3, 'whisper'), 1.7), 0.0, trans=None, snap=(0.06 + 3.3, 1.15), push=0.05)
-    t = say(Nsit(2, 'shocked'), 'EP2-N01', TWO, t, chars=[Dsit(3, 'look_right'), Nsit(2, 'shocked')])
+    t = say(Nsit(2, 'look_left'), 'EP2-N01', TWO, t, chars=[Dsit(3, 'look_right'), Nsit(2, 'look_left')])   # she looks AT Dirce (user)
     t = say(Dsit(3, 'whisper'), 'EP2-D02', CU(Dsit(3, 'whisper')), t)
     t = say(Nsit(4, 'shocked'), 'EP2-N02', CU(Nsit(4, 'shocked')), t, snap=(0.06 + 0.6, 1.12))
     t = say(Dsit(1, 'look_right'), 'EP2-D03', CU(Dsit(1, 'look_right')), t)
@@ -88,12 +88,12 @@ def scene():
     t = say(Nsit(4, 'shocked'), 'EP2-N10', CU(Nsit(4, 'shocked'), 1.9), t, snap=(0.06 + 0.55, 1.18), tail=0.25)
     # button, to camera (user: "more personality"): leans in like telling a secret, then lounges with popcorn
     a = t + 0.2; pop = a + 7.0          # "E eu?" starts ~7.1 s into the (6% faster) clip
-    WIDE = head(P(4, 'happy'), 0.55, dy=40, z=2.05)       # close on the popcorn lounge
+    WIDE = head(P(4, 'excited'), 0.55, dy=40, z=2.05)       # close on the popcorn lounge
     shots.append(dict(t0=t, t1=pop, set=SOFA, cam=PCU, trans='dissolve', push=0.05,
                       chars=[P(5, 'smug')], talk=[line(P(5, 'smug'), 'EP2-P02', a)]))
     shots.append(dict(t0=pop, t1=a + L['EP2-P02'] + 1.8, set=SOFA, cam=WIDE, trans='dissolve', push=0.04,
                       snap=(L['EP2-P02'] - 7.0 - 0.6, 1.12),
-                      chars=[P(4, 'happy')], talk=[(P(4, 'happy'), 'EP2-P02', a, 0, L['EP2-P02'])]))
+                      chars=[P(4, 'excited')], talk=[(P(4, 'excited'), 'EP2-P02', a, 0, L['EP2-P02'])]))   # eyes open (user)
     t = shots[-1]['t1']
     audio.append(('public/audio/music/music_pacoca.wav', 0, 0, None, 0.14, f'aloop=loop=1:size={60 * 44100},atrim=0:{t:.2f}'))
     for sh in shots:
