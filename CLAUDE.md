@@ -25,6 +25,7 @@ Canva IDs, per-episode notes), `claude/handoff-pacoca.md`, `claude/Formato do Ep
 - Paçoca: voice rNNT4bjZrU5AEFnkWCUO, stability 0.4, similarity 0.75, no mood tags; he ends each episode with a
   personal line to the viewer in a personality pose. Whenever Paçoca talks, frame him CLOSE (user 2026-12-15: head-and-chest,
   cam z ≈ 2.3, gliding to ≈ 3.0 on the punch). Props only when the story calls for them (no popcorn by default).
+  Never use Paçoca body pose 1 ("chest"): it has three front legs (user 2026-12-15). Count legs on every new pose.
 - Seated characters' feet touch the floor; a pointing finger stops at the person accused; no overlapping characters.
 - Estimate ElevenLabs credits before generating; ask before deleting anything.
 

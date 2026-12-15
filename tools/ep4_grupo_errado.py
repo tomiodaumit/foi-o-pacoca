@@ -87,16 +87,13 @@ def scene():
     t = say(Nph('suspicious'), 'EP4-N05', SCU(Nph('suspicious')), t, set=KIT, tail=0.15)
     t = card('chat_grupo_joinha.png', 'EP4-D10', t, tail=0.8)
     t = say(Nph('shocked'), 'EP4-N06', SCU(Nph('shocked')), t, set=KIT, snap=(0.06 + 0.5, 1.12), tail=0.35)
-    # button, to camera: secret lean, then a paw on his chest, delighted, on "Pela comida!" (no popcorn: user)
-    a = t + 0.2; pop = a + 8.1
-    shots.append(dict(t0=t, t1=pop, set=SOFA, cam=PCU, trans='dissolve', push=0.05,
+    # button, to camera: the whole line in the secret lean (pose 1 is NOT used: it has three front legs, user)
+    a = t + 0.2; end = a + L['EP4-P02'] + 0.05
+    shots.append(dict(t0=t, t1=end, set=SOFA, cam=PCU, trans='dissolve', push=0.06,
                       chars=[P(5, 'smug')], talk=[line(P(5, 'smug'), 'EP4-P02', a)]))
-    end = a + L['EP4-P02'] + 0.05
-    shots.append(dict(t0=pop, t1=end, set=SOFA, cam=PCU, trans='dissolve', push=0.04,
-                      chars=[P(1, 'smug')], talk=[(P(1, 'smug'), 'EP4-P02', a, 0, L['EP4-P02'])]))
     # then he holds a big smile, tongue out (user): one whole drawing, Canva MAHd067dQQM (eyes open, 2 front legs), keyed by tools/key_static.py
     subprocess.run(['python3', 'tools/key_static.py', S + 'pacoca_tongue.png', 'public/kit2/talk_pac3f7_tongue_X.png'], check=True)
-    p1 = P(1, 'smug'); tongue = Char('pac', 7, 'tongue', p1.x, p1.y, p1.h * 0.97, shadow=(260, 26))
+    p5 = P(5, 'smug'); tongue = Char('pac', 7, 'tongue', p5.x, p5.y, p5.h * 0.97, shadow=(260, 26))
     shots.append(dict(t0=end, t1=end + 2.0, set=SOFA, cam=PCU, trans=None, push=0.03, chars=[tongue]))
     t = shots[-1]['t1']
     audio.append(('public/audio/music/music_pacoca.wav', 0, 0, None, 0.14, f'aloop=loop=1:size={60 * 44100},atrim=0:{t:.2f}'))
