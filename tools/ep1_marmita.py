@@ -18,7 +18,16 @@ def dur(key):
 
 def scene():
     KIT, SOFA = S + 'set_kitchen.png', S + 'set_sofa.png'
+    _fit = {}
+
     def fit(c, pose, e, x, y, h, ref_pose, **kw):
+        # one object per (char, pose, expr): talk entries match the drawn character by identity, so a fresh copy
+        # for the picture and another for the voice left the mouth still (user 2026-12-15: "Bia's mouth is not moving")
+        k = (c, pose, e, x, y, h)
+        if k not in _fit: _fit[k] = _fit_new(c, pose, e, x, y, h, ref_pose, **kw)
+        return _fit[k]
+
+    def _fit_new(c, pose, e, x, y, h, ref_pose, **kw):
         """same feet spot and same body scale whatever the pose: poses differ in box width (arms) and height (lean),
         so x is set from the FEET centre and h from the pose's pixel height relative to ref_pose"""
         def box(p):
@@ -45,6 +54,9 @@ def scene():
     # Paçoca sits on the sofa between them (left of Davi, clear of Bia), right where Davi's finger ends
     pac_lie = Char('pac', 0, 'unimpressed', 420, 1203, 380, shadow=(250, 26))
     pac_pt = Char('pac', 0, 'unimpressed', 385, 1203, 380, shadow=(250, 26))   # blame shot: a little left, so the finger stops short
+    # Paçoca's confessional: alone, sitting on the middle cushion
+    pac_c = {e: Char('pac', 0, e, 472, 1203, 400, shadow=(260, 26)) for e in ['neutral', 'unimpressed', 'smug']}
+
     # Paçoca's confessional: alone, sitting on the middle cushion
     pac_c = {e: Char('pac', 0, e, 472, 1203, 400, shadow=(260, 26)) for e in ['neutral', 'unimpressed', 'smug']}
 
@@ -84,9 +96,7 @@ def scene():
     t = say(D('smug'), 'EP1M-V05', DCU('smug'), t, snap=(0.06 + 0.9, 1.12))
     t = say(B(5, 'annoyed'), 'EP1M-B06', BCU('annoyed'), t, chars=[B(5, 'annoyed')], snap=(0.06 + 0.9, 1.12))
     t = say(D('nervous'), 'EP1M-V06', DCU('nervous'), t, tail=0.3)
-    # Paçoca on the floor, unimpressed (reaction)
-    shots.append(dict(t0=t, t1=t + 0.6, set=SOFA, cam=head(pac_lie, 0.78, dx=30, dy=60, z=2.3), trans='dissolve', chars=[pac_lie]))
-    t += 0.6
+    # (no Paçoca reaction shot here: it flashed for 0.6 s just before the confessional, user 2026-12-15)
     # Paçoca's confessional: medium, then glide to a close-up for the punch ("Tá com fome, gata?")
     a = t + 0.2; split = a + 6.7      # glide in on "Tá com fome, gata?"
     MED = head(pac_c['neutral'], 0.7, dy=170, z=1.55); CU = head(pac_c['neutral'], 0.78, dy=60, z=2.3)
