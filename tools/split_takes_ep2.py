@@ -25,7 +25,8 @@ CUTS = [  # Ep. 2 "Não Conta Pra Ninguém" (2026-12-15): one take per character
     ('EP2-N09', 'Neide', 32.78, 34.90, 'Eu não falei nada! Foi o Paçoca!'),
     ('EP2-D08', 'Dirce', 31.89, None, 'Tá bom. Mas essa você não conta MESMO. A namorada do Jorge... é ex do Marcão.'),
     ('EP2-N10', 'Neide', 35.78, None, 'Puta que pariu.'),
-    ('EP2-P02', 'Pacoca', 10.39, None, 'Agora sim a fofoca ficou boa!'),
+    # user 2026-12-15: Paçoca's ending needs "more personality" -> longer, personal button to camera (take PacEndB, 176 Hz)
+    ('EP2-P02', 'PacEndB', 0.0, None, 'Agora sim a fofoca ficou boa! Sabe o que vai acontecer? O Marcão vai descobrir no churrasco de domingo... E eu? Eu quero lugar na primeira fila. Com pipoca!'),
 ]
 texts = json.load(open('src/text_pacoca.json'))
 for key, take, a, b, text in CUTS:
@@ -39,3 +40,11 @@ for key, take, a, b, text in CUTS:
     texts[key] = text
     print(key, subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f'public/audio/pacoca/{key}.wav'], capture_output=True, text=True).stdout.strip())
 json.dump(texts, open('src/text_pacoca.json', 'w'), ensure_ascii=False, indent=1)
+
+# EP2-N10 ("Puta que pariu") came out as a near-whisper: boost the raw cut, then re-bleep both swears
+if __name__ == '__main__':
+    import subprocess as _sp
+    _sp.run(['ffmpeg', '-v', 'error', '-y', '-i', 'public/audio/pacoca_raw/EP2-N10.wav', '-af', 'volume=14dB,alimiter=limit=0.7', '/tmp/n10.wav'], check=True)
+    _sp.run(['mv', '/tmp/n10.wav', 'public/audio/pacoca_raw/EP2-N10.wav'], check=True)
+    for k, a, b in [('EP2-D06', 1.38, 2.08), ('EP2-N10', 0.62, 1.30)]:
+        _sp.run(['python3', 'tools/bake_bleep.py', f'public/audio/pacoca_raw/{k}.wav', f'public/audio/pacoca/{k}.wav', k, str(a), str(b), '0.2'], check=True)

@@ -11,13 +11,17 @@ from kit3_cut import key, parts
 from kit_pac_lib import over, resize
 
 K2 = 'public/kit2/'; K3 = 'public/kit3/'
-EXPR = ['neutral', 'happy', 'scared', 'suspicious', 'sad', 'determined', 'angry', 'shocked', 'smug', 'embarrassed', 'unimpressed', 'excited']
+EXPR = ['neutral', 'happy', 'scared', 'suspicious', 'sad', 'determined', 'angry', 'shocked', 'smug', 'embarrassed', 'unimpressed', 'excited',
+        'blink', 'look_left', 'look_right']
 VIS = 'ABCDEFGHX'
 REF_HEAD_W = 269      # head width (ear to ear) that matches the reference front-sit view (neutral head: nose 46 px = reference nose)
 CHIN_DY = 75          # reference: chin is 300 px above the paws; on the sit body that is 75 px below the neck top
-POSES = ['sit', 'chest', 'lie', 'stand']
+POSES = ['sit', 'chest', 'lie', 'stand', 'popcorn', 'secret', 'crossed']   # 4-6: Canva MAHdzffrSEI (pacoca_bodies2.png)
 meta = json.load(open(K3 + 'pac_meta.json'))
 bodies = parts(key('public/kit3/src/pacoca_bodies.png'), 4, rows=1)
+# personality poses (2026-12-15: "Paçoca needs more personality"): popcorn lounge, secret lean, paws crossed.
+# That sheet came out bigger (sitting 499 px vs 384): scale 0.77 to match
+bodies += [resize(b, 0.77) for b in parts(key('public/kit3/src/pacoca_bodies2.png'), 3, rows=1)]
 PAD_TOP = 260
 
 
@@ -54,7 +58,7 @@ if __name__ == '__main__':
     # contact: 4 poses x (neutral X, neutral D, happy C, angry B, shocked E) on light and dark backgrounds
     show = [('neutral', 'X'), ('neutral', 'D'), ('happy', 'C'), ('angry', 'B'), ('shocked', 'E')]
     cw, chh = 240, 300; tiles = []
-    for pi in range(4):
+    for pi in range(len(POSES)):
         for k, (e, v) in enumerate(show):
             im = Image.fromarray(frame(pi, e, v).clip(0, 255).astype(np.uint8)); im.thumbnail((cw - 10, chh - 10), Image.LANCZOS)
             bg = Image.new('RGBA', (cw, chh), (245, 225, 190, 255) if k % 2 == 0 else (60, 50, 70, 255))

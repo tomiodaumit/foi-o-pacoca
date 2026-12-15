@@ -23,9 +23,10 @@ CHARS = {
     'dirce': dict(heads='dirce_heads_all.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3,
                   thicken=1, head_thicken=1, expr=['neutral', 'suspicious', 'shocked', 'smug', 'blink', 'look_right', 'whisper', 'furious'], rows=4),
     # Neide: ref MAHdtaIYc-M, heads MAHdtXAVsMM (outlines already 6 px)
-    # neide heads_all = old + MAHdzLVQ1es (x1.10, look_left head mirrored)
+    # neide heads_all = old + neide_heads2d.png: blink/gaze heads DERIVED from her neutral head by tools/derive_eyes.py
+    # (the Canva extra heads MAHdzLVQ1es had different eyes: user "they don't match")
     'neide': dict(heads='neide_heads_all.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3,
-                  thicken=1, expr=['neutral', 'suspicious', 'shocked', 'smug', 'blink', 'look_left', 'thrilled', 'innocent'], rows=4),
+                  thicken=1, expr=['neutral', 'suspicious', 'shocked', 'smug', 'blink', 'look_left', 'innocent', 'look_right'], rows=4),
     # Jorge: ref MAHdtWs5Sb8, heads MAHdtT6XIik: mouth goes in the bare patch inside the goatee, goatee in front
     'jorge': dict(heads='jorge_heads.png', mouths='marcao_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=16,
                   thicken=1, head_thicken=1, goatee=True, nose_pick='top', expr=['neutral', 'offended', 'shocked', 'smug'], rows=2),

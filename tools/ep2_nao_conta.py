@@ -27,8 +27,9 @@ def scene():
     Nst = lambda e: fit('neide', 3, e, 715, 1665, 1100, 3, shadow=(330, 30), blink='blink')
     # kitchen: Neide on the phone at the counter
     Nph = lambda e: fit('neide', 1, e, 610, 1230, 900, 1, shadow=(300, 26), blink='blink')
-    pac_c = {e: Char('pac', 0, e, 472, 1203, 400, shadow=(260, 26)) for e in ['neutral', 'unimpressed', 'smug']}
-    pac_floor = Char('pac', 2, 'unimpressed', 472, 1650, 300, shadow=(260, 24))
+    # Paçoca on the middle cushion; poses 4 popcorn lounge, 5 secret lean, 6 paws crossed (user: "more personality")
+    P = lambda pose, e: fit('pac', pose, e, 472, 1203, 400, 0, shadow=(260, 26), blink='blink')
+    pac_floor = Char('pac', 2, 'unimpressed', 472, 1650, 300, shadow=(260, 24), blink='blink')
 
     def head(c, f=0.86, dx=0, dy=0, z=2.0):
         x, y = c.head_world(f); return (x + dx, y + dy, z)
@@ -53,7 +54,7 @@ def scene():
 
     # hook: Dirce leans in and whispers; snap on "namorada"
     t = say(Dsit(3, 'whisper'), 'EP2-D01', CU(Dsit(3, 'whisper'), 1.7), 0.0, trans=None, snap=(0.06 + 3.3, 1.15), push=0.05)
-    t = say(Nsit(2, 'thrilled'), 'EP2-N01', TWO, t, chars=[Dsit(3, 'look_right'), Nsit(2, 'thrilled')])
+    t = say(Nsit(2, 'shocked'), 'EP2-N01', TWO, t, chars=[Dsit(3, 'look_right'), Nsit(2, 'shocked')])
     t = say(Dsit(3, 'whisper'), 'EP2-D02', CU(Dsit(3, 'whisper')), t)
     t = say(Nsit(4, 'shocked'), 'EP2-N02', CU(Nsit(4, 'shocked')), t, snap=(0.06 + 0.6, 1.12))
     t = say(Dsit(1, 'look_right'), 'EP2-D03', CU(Dsit(1, 'look_right')), t)
@@ -63,15 +64,15 @@ def scene():
     t = say(Dsit(3, 'whisper'), 'EP2-D05', CU(Dsit(3, 'whisper')), t)
     t = say(Nsit(0, 'innocent'), 'EP2-N05', TWO, t, chars=[Dsit(1, 'suspicious'), Nsit(0, 'innocent')], tail=0.3)
     # kitchen: Neide on the phone, spilling everything
-    t = say(Nph('thrilled'), 'EP2-N06', (560, 800, 1.35), t, set=KIT, push=0.05, snap=(0.06 + 5.2, 1.12))
+    t = say(Nph('shocked'), 'EP2-N06', (560, 800, 1.35), t, set=KIT, push=0.05, snap=(0.06 + 5.2, 1.12))
     t = say(Nph('smug'), 'EP2-N07', SCU(Nph('smug')), t, set=KIT, snap=(0.06 + L['EP2-N07'] - 1.2, 1.15), tail=0.3)
     # Paçoca's confessional: medium, glide in for the punch line ("Vida do Jorge")
     a = t + 0.2; split = a + 5.6
-    MED = head(pac_c['neutral'], 0.7, dy=170, z=1.55); PCU = head(pac_c['neutral'], 0.78, dy=60, z=2.3)
-    shots.append(dict(t0=t, t1=split, set=SOFA, cam=MED, trans='dissolve', push=0.05, chars=[pac_c['neutral']],
-                      talk=[line(pac_c['neutral'], 'EP2-P01', a)]))
+    MED = head(P(0, 'neutral'), 0.7, dy=170, z=1.55); PCU = head(P(0, 'neutral'), 0.78, dy=60, z=2.3)
+    shots.append(dict(t0=t, t1=split, set=SOFA, cam=MED, trans='dissolve', push=0.05, chars=[P(5, 'smug')],
+                      talk=[line(P(5, 'smug'), 'EP2-P01', a)]))
     shots.append(dict(t0=split, t1=a + L['EP2-P01'] + 0.4, set=SOFA, cam=PCU, trans='glide', glide_from=MED, push=0.04,
-                      chars=[pac_c['unimpressed']], talk=[(pac_c['unimpressed'], 'EP2-P01', a, 0, L['EP2-P01'])]))
+                      chars=[P(6, 'unimpressed')], talk=[(P(6, 'unimpressed'), 'EP2-P01', a, 0, L['EP2-P01'])]))
     t = shots[-1]['t1']
     # confrontation: Dirce storms in, hands on hips; Neide still on the sofa
     t = say(Dst('furious'), 'EP2-D06', TWO, t, chars=[Dst('furious'), Nsit(0, 'shocked')], snap=(0.06 + 1.6, 1.15))
@@ -84,10 +85,15 @@ def scene():
     t += 1.6
     # button: they sit back down; Dirce leans in again
     t = say(Dsit(3, 'whisper'), 'EP2-D08', TWO, t, chars=[Dsit(3, 'whisper'), Nsit(2, 'look_left')], push=0.04)
-    t = say(Nsit(4, 'thrilled'), 'EP2-N10', CU(Nsit(4, 'thrilled'), 1.9), t, snap=(0.06 + 0.55, 1.18), tail=0.25)
-    a = t + 0.2
-    shots.append(dict(t0=t, t1=a + L['EP2-P02'] + 1.6, set=SOFA, cam=PCU, trans='dissolve', push=0.04,
-                      chars=[pac_c['smug']], talk=[line(pac_c['smug'], 'EP2-P02', a)]))
+    t = say(Nsit(4, 'shocked'), 'EP2-N10', CU(Nsit(4, 'shocked'), 1.9), t, snap=(0.06 + 0.55, 1.18), tail=0.25)
+    # button, to camera (user: "more personality"): leans in like telling a secret, then lounges with popcorn
+    a = t + 0.2; pop = a + 7.0          # "E eu?" starts ~7.1 s into the (6% faster) clip
+    WIDE = head(P(4, 'happy'), 0.55, dy=40, z=2.05)       # close on the popcorn lounge
+    shots.append(dict(t0=t, t1=pop, set=SOFA, cam=PCU, trans='dissolve', push=0.05,
+                      chars=[P(5, 'smug')], talk=[line(P(5, 'smug'), 'EP2-P02', a)]))
+    shots.append(dict(t0=pop, t1=a + L['EP2-P02'] + 1.8, set=SOFA, cam=WIDE, trans='dissolve', push=0.04,
+                      snap=(L['EP2-P02'] - 7.0 - 0.6, 1.12),
+                      chars=[P(4, 'happy')], talk=[(P(4, 'happy'), 'EP2-P02', a, 0, L['EP2-P02'])]))
     t = shots[-1]['t1']
     audio.append(('public/audio/music/music_pacoca.wav', 0, 0, None, 0.14, f'aloop=loop=1:size={60 * 44100},atrim=0:{t:.2f}'))
     for sh in shots:

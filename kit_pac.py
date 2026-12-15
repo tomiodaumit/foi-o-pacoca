@@ -10,7 +10,8 @@ from scipy import ndimage as ndi
 from kit3_cut import key, parts
 
 S = 'public/kit3/src/'; K3 = 'public/kit3/'; K2 = 'public/kit2/'
-EXPR = ['neutral', 'happy', 'scared', 'suspicious', 'sad', 'determined', 'angry', 'shocked', 'smug', 'embarrassed', 'unimpressed', 'excited']
+EXPR = ['neutral', 'happy', 'scared', 'suspicious', 'sad', 'determined', 'angry', 'shocked', 'smug', 'embarrassed', 'unimpressed', 'excited',
+        'blink', 'look_left', 'look_right']   # last 3 derived from the neutral head (tools/derive_eyes.py, pacoca_blink.png)
 VIS = 'ABCDEFGHX'
 MOUTH_W = 2.2      # closed-mouth (A) line width = MOUTH_W x nose width
 MOUTH_DY = 0.55    # gap nose bottom -> mouth line, in nose heights
@@ -58,6 +59,8 @@ def fur_med(h):
 _k = fur_med(heads[0]) / fur_med(heads[1])                 # v3 sheet came out brighter: match the other heads
 _c = heads[1][..., :3]; _w = np.clip((_c.max(2) - _c.min(2) - 30) / 60, 0, 1)[..., None]   # only coloured pixels, not black/white
 heads[1][..., :3] = _c * (1 - _w) + np.clip(_c * _k, 0, 255) * _w
+# blink / glances: made from the neutral head itself so the eyes match exactly (2026-12-15)
+heads += parts(key(S + 'pacoca_blink.png'), 4, rows=2)[:3]
 # mouths
 cells = parts(key(S + 'pacoca_mouths.png'), 9, rows=3)
 mouths = []
