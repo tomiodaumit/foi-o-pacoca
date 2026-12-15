@@ -20,7 +20,7 @@ CHARS = {
     # bodies Canva MAHdtGn-ifs (0 sit, 1 pointing [redo pending: pointed at camera], 2 hands on hips, 3 shrug);
     # ref MAHdtFADiXg. Dark-green t-shirt -> strict key; outlines thickened 1 px like his heads.
     # Dirce: bodies MAHdtcDFjEs (0 standing hands clasped, 1 sitting hands in lap) + MAHdt8H5a-I (2 sitting, offering a biscuit frame-left) -> dirce_bodies3.png; lilac cardigan = 'shirt' test
-    'dirce': dict(bodies='dirce_bodies_all.png', ref='dirce_ref.png', stand=0, n=6,  # + MAHdzMq4ib0: 3 whisper lean, 4 hands on hips, 5 hand on chest
+    'dirce': dict(bodies='dirce_bodies_all.png', ref='dirce_ref.png', stand=0, n=9,  # + MAHdzMq4ib0: 3 whisper lean, 4 hands on hips, 5 hand on chest; + MAHd0ITXDC0 (x0.93): 6 sit recording, 7 sit phone at ear, 8 sit relaxed point left
                   thicken=1, head_front=24, head_dy=-22,
                   shirt=lambda c: (c[..., 0] > 140) & (c[..., 0] < 215) & (c[..., 2] > 170) & (c[..., 2] - c[..., 1] > 25)),
     # Neide: bodies MAHdtRS90B4 (0 sitting gossip hand, 1 standing with phone); teal blouse -> strict key

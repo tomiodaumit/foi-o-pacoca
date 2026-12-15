@@ -21,7 +21,8 @@ CHARS = {
     # rotating cast (light puppet): 4 heads (2x2), shared mouth sheet. Dirce: ref MAHdtYYabD4, heads MAHdtbtMPTM
     # dirce heads_all = old + MAHdzLQBVH8 (x1.066)
     'dirce': dict(heads='dirce_heads_all.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3,
-                  thicken=1, head_thicken=1, expr=['neutral', 'suspicious', 'shocked', 'smug', 'blink', 'look_right', 'whisper', 'furious'], rows=4),
+                  thicken=1, head_thicken=1, expr=['neutral', 'suspicious', 'shocked', 'smug', 'blink', 'look_right', 'whisper', 'furious',
+                       'reading', 'at_left', 'eyes_up', 'at_right'], rows=6),   # last 4 derived (dirce_heads3d.png)
     # Neide: ref MAHdtaIYc-M, heads MAHdtXAVsMM (outlines already 6 px)
     # neide heads_all = old + neide_heads2d.png: blink/gaze heads DERIVED from her neutral head by tools/derive_eyes.py
     # (the Canva extra heads MAHdzLVQ1es had different eyes: user "they don't match")
