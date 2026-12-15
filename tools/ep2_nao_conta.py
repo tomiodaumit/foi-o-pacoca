@@ -17,7 +17,7 @@ def dur(key):
 
 
 def scene():
-    KIT, SOFA = S + 'set_kitchen.png', S + 'set_sofa.png'
+    KIT, SOFA = S + 'set_kitchen_closed.png', S + 'set_sofa.png'   # fridge closed (user): Canva MAHdzuD0OWI
     # sofa: Dirce sits left of centre, Neide on the right cushion, clear space between them; feet on the floor (y 1500)
     DS, NS = (300, 1500, 760), (715, 1500, 800)
     Dsit = lambda pose, e: fit('dirce', pose, e, *DS, 1, shadow=(220, 20), blink='blink')
@@ -88,12 +88,12 @@ def scene():
     t = say(Nsit(4, 'shocked'), 'EP2-N10', CU(Nsit(4, 'shocked'), 1.9), t, snap=(0.06 + 0.55, 1.18), tail=0.25)
     # button, to camera (user: "more personality"): leans in like telling a secret, then lounges with popcorn
     a = t + 0.2; pop = a + 7.0          # "E eu?" starts ~7.1 s into the (6% faster) clip
-    WIDE = head(P(4, 'excited'), 0.55, dy=40, z=2.05)       # close on the popcorn lounge
+    WIDE = head(P(4, 'neutral'), 0.55, dy=40, z=2.05)       # close on the popcorn lounge
     shots.append(dict(t0=t, t1=pop, set=SOFA, cam=PCU, trans='dissolve', push=0.05,
                       chars=[P(5, 'smug')], talk=[line(P(5, 'smug'), 'EP2-P02', a)]))
     shots.append(dict(t0=pop, t1=a + L['EP2-P02'] + 1.8, set=SOFA, cam=WIDE, trans='dissolve', push=0.04,
                       snap=(L['EP2-P02'] - 7.0 - 0.6, 1.12),
-                      chars=[P(4, 'excited')], talk=[(P(4, 'excited'), 'EP2-P02', a, 0, L['EP2-P02'])]))   # eyes open (user)
+                      chars=[P(4, 'neutral')], talk=[(P(4, 'neutral'), 'EP2-P02', a, 0, L['EP2-P02'])]))   # his normal eyes (user)
     t = shots[-1]['t1']
     audio.append(('public/audio/music/music_pacoca.wav', 0, 0, None, 0.14, f'aloop=loop=1:size={60 * 44100},atrim=0:{t:.2f}'))
     for sh in shots:
