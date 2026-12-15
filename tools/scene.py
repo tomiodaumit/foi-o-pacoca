@@ -26,15 +26,23 @@ class Char:
     """talk entries: (char, clip key, timeline time where the clip segment starts, segment start, segment end).
     a puppet on the set. frame path: public/kit2/talk_<c>3f<pose>_<expr>_<V>.png. (x, y) = world position of the
     bottom centre of the figure's bounding box, h = height in world px."""
-    def __init__(self, c, pose, expr, x, y, h, flip=False, shadow=None):
+    def __init__(self, c, pose, expr, x, y, h, flip=False, shadow=None, blink=None):
         self.c, self.pose, self.expr, self.x, self.y, self.h, self.flip = c, pose, expr, x, y, h, flip
+        self.blink = blink            # expr name of the closed-eyes head: swapped in for ~0.13 s every ~3-4 s
         self.shadow = shadow          # (width, height) of a soft contact shadow under the figure, world px
         a = img(self.path('X'))[..., 3] > 128
         ys = np.nonzero(a.any(1))[0]; xs = np.nonzero(a.any(0))[0]
         self.bb = (xs.min(), ys.min(), xs.max(), ys.max())
 
-    def path(self, v):
-        return f'public/kit2/talk_{self.c}3f{self.pose}_{self.expr}_{v}.png'
+    def path(self, v, expr=None):
+        return f'public/kit2/talk_{self.c}3f{self.pose}_{expr or self.expr}_{v}.png'
+
+    def blinking(self, t):
+        """steady, natural-looking blink rhythm per character (different period/phase per name, every 4th one double)"""
+        if not self.blink: return False
+        k = sum(map(ord, self.c)); per = 3.0 + (k % 7) * 0.18; ph = (t + (k % 11) * 0.37) % (per * 4)
+        return any(ph % per < 0.13 if i < 3 else (0 <= ph - 3 * per < 0.13 or 0.3 <= ph - 3 * per < 0.43)
+                   for i in [int(ph // per)])
 
     def place(self):
         x0, y0, x1, y1 = self.bb; s = self.h / (y1 - y0)
@@ -104,7 +112,7 @@ def render_shot(shot, t_global, set_img):
         if ch.shadow:
             sp = shadow_sprite(*ch.shadow); H, W = sp.shape[:2]
             draw(out, sp, compose(C, np.array([[1, 0, ch.x - W / 2], [0, 1, ch.y - H / 2]], np.float32)))
-        draw(out, img(ch.path(v)), compose(C, ch.place()))
+        draw(out, img(ch.path(v, ch.blink if ch.blinking(t_global) else None)), compose(C, ch.place()))
     ov = shot.get('overlay')                # (rgba path, fade-in start in shot, fade-out start in shot)
     if ov and t >= ov[1]:
         o = img(ov[0]).copy(); u = min(1, (t - ov[1]) / 0.2)

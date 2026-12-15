@@ -5,6 +5,7 @@ tools/split_takes_marmita.py; bleeps baked with tools/bake_bleep.py (B01 "porra"
 Story close-ups: tools/story_card.py.
 render: python3 tools/scene.py ep1_marmita "out/Foi o Pacoca Ep1 A Marmita da Bia.mp4" """
 import subprocess
+import cv2, numpy as np
 from scene import Char
 
 A = 'public/audio/pacoca/'; S = 'public/kit3/src/'; K = 'public/kit3/cards/'; X = 'public/audio/sfx/'
@@ -17,16 +18,30 @@ def dur(key):
 
 def scene():
     KIT, SOFA = S + 'set_kitchen.png', S + 'set_sofa.png'
-    # kitchen: Bia standing right beside the open fridge (door x 0-435), phone in hand
-    b_fridge = Char('bia2', 2, 'shocked', 600, 1230, 900, shadow=(300, 26))
-    # sofa: Davi sits on the right cushion; Bia stands on the floor on the left, clear of him; Paçoca lies in front
+    def fit(c, pose, e, x, y, h, ref_pose, **kw):
+        """same feet spot and same body scale whatever the pose: poses differ in box width (arms) and height (lean),
+        so x is set from the FEET centre and h from the pose's pixel height relative to ref_pose"""
+        def box(p):
+            a = cv2.imread(f'public/kit2/talk_{c}3f{p}_{e}_X.png', -1)[..., 3] > 128
+            ys = np.nonzero(a.any(1))[0]; xs = np.nonzero(a.any(0))[0]
+            lo = a[int(ys.max() - 0.08 * (ys.max() - ys.min())):ys.max()]; fx = np.nonzero(lo.any(0))[0]
+            return ys.max() - ys.min(), (xs.min() + xs.max()) / 2, (fx.min() + fx.max()) / 2
+        hr, _, _ = box(ref_pose); hp, cx, fx = box(pose)
+        H = h * hp / hr; sc = H / hp
+        return Char(c, pose, e, x - (fx - cx) * sc, y, H, blink='blink', **kw)
+
+    # kitchen: Bia standing right beside the open fridge (door x 0-435)
+    b_fridge = fit('bia2', 2, 'shocked', 600, 1230, 900, 2, shadow=(300, 26))
+    # sofa: Davi sits on the right cushion; Bia stands on the floor on the left, clear of him
     DV = (760, 1500, 840)      # adult size (was 640); feet on the floor (y 1500, in front of the sofa base), seat on the cushion
-    davi = {e: Char('davi2', 0, e, *DV, shadow=(240, 22)) for e in ['innocent', 'suspicious', 'shocked', 'smug']}
-    # pose 1 (sheet MAHdwufYWoo): relaxed lazy point, bent elbow (user: the straight-arm point was "a little aggressive").
-    # Pose 1 leans back, so its box is 2% shorter (h 820 keeps him the same size) and its arm side is wider.
-    davi_pt = Char('davi2', 1, 'innocent', 740, DV[1], 820, shadow=(240, 22))
-    BS = (215, 1665, 1060)
-    bia = {e: Char('bia2', 2, e, *BS, shadow=(340, 32)) for e in ['bored', 'suspicious', 'shocked', 'smug']}
+    D = lambda e: fit('davi2', 0, e, *DV, 0, shadow=(240, 22))
+    # pose 1 (sheet MAHdwufYWoo): relaxed lazy point, bent elbow (user: the straight-arm point was "a little aggressive")
+    davi_pt = Char('davi2', 1, 'innocent', 740, DV[1], 820, shadow=(240, 22), blink='blink')
+    BS = (195, 1665, 1060)
+    # Bia poses: 2 standing phone at side, 3 reading phone held up, 4 typing, 5 hand on hip + phone (sheet MAHdy97gmOg)
+    B = lambda pose, e: fit('bia2', pose, e, *BS, 2, shadow=(340, 32))
+    # eyes (user 2026-12-15: "her eyes do not move, Davi's eyes only look to the side"): everyone blinks; while
+    # arguing they look AT each other (Bia stands left -> look_right, Davi sits right -> look_left)
     # Paçoca sits on the sofa between them (left of Davi, clear of Bia), right where Davi's finger ends
     pac_lie = Char('pac', 0, 'unimpressed', 420, 1203, 380, shadow=(250, 26))
     pac_pt = Char('pac', 0, 'unimpressed', 385, 1203, 380, shadow=(250, 26))   # blame shot: a little left, so the finger stops short
@@ -50,27 +65,25 @@ def scene():
                           chars=chars or [ch], talk=[line(ch, key, a)], **kw))
         return shots[-1]['t1']
 
-    DCU = lambda e: head(davi[e], 0.80, dx=-40, dy=150, z=1.75)      # Davi close-up
-    BCU = lambda e: head(bia[e], 0.86, dx=60, dy=110, z=1.9)        # Bia close-up (waist up)
+    DCU = lambda e: head(D(e), 0.80, dx=-40, dy=150, z=1.75)      # Davi close-up
+    BCU = lambda e: head(B(2, e), 0.86, dx=60, dy=110, z=1.9)        # Bia close-up (waist up)
     TWO = (480, 1130, 1.0)
 
     # 1 hook: kitchen, Bia at the open fridge; snap on "strogonoff"
     t = say(b_fridge, 'EP1M-B01', (470, 820, 1.35), 0.0, set=KIT, trans=None, snap=(0.06 + 1.45, 1.15), push=0.06, tail=0.15)
-    # 2 sofa two-shot: "Que strogonoff?"
-    t = say(davi['innocent'], 'EP1M-V01', TWO, t, chars=[pac_lie, davi['innocent'], bia['suspicious']])
-    t = say(bia['suspicious'], 'EP1M-B02', BCU('suspicious'), t, chars=[bia['suspicious']])
-    t = say(davi['innocent'], 'EP1M-V02', DCU('innocent'), t)
-    t = say(bia['bored'], 'EP1M-B03', BCU('bored'), t, chars=[bia['bored']])
-    t = say(davi['smug'], 'EP1M-V03', DCU('smug'), t)
-    t = say(bia['bored'], 'EP1M-B04', BCU('bored'), t, chars=[bia['bored']], tail=0.4)
-    # Davi panics and points at Paçoca on the floor (Bia out of shot, so the arm reads clearly)
-    # user 2026-12-14: the blame was "a little aggressive" -> innocent face (not shocked), no snap zoom, a calm wider
-    # two-shot with a slow push, finger stopping short of Paçoca instead of in his face
+    # 2 sofa two-shot: "Que strogonoff?" (he plays dumb, eyes up; she glares at him, hand on hip)
+    t = say(D('innocent'), 'EP1M-V01', TWO, t, chars=[pac_lie, D('innocent'), B(5, 'look_right')])
+    t = say(B(5, 'annoyed'), 'EP1M-B02', BCU('annoyed'), t, chars=[B(5, 'annoyed')])
+    t = say(D('look_left'), 'EP1M-V02', DCU('look_left'), t)
+    t = say(B(5, 'suspicious'), 'EP1M-B03', BCU('suspicious'), t, chars=[B(5, 'suspicious')])
+    t = say(D('nervous'), 'EP1M-V03', DCU('nervous'), t)
+    t = say(B(5, 'look_right'), 'EP1M-B04', BCU('look_right'), t, chars=[B(5, 'look_right')], tail=0.4)
+    # the blame: relaxed lazy point at Paçoca, innocent face, calm two-shot with a slow push, finger short of Paçoca
     t = say(davi_pt, 'EP1M-V04', (515, 1090, 1.1), t, chars=[pac_pt, davi_pt], push=0.03)
-    t = say(bia['suspicious'], 'EP1M-B05', TWO, t, chars=[pac_lie, davi['innocent'], bia['suspicious']])
-    t = say(davi['smug'], 'EP1M-V05', DCU('smug'), t, snap=(0.06 + 0.9, 1.12))
-    t = say(bia['bored'], 'EP1M-B06', BCU('bored'), t, chars=[bia['bored']], snap=(0.06 + 0.9, 1.12))
-    t = say(davi['innocent'], 'EP1M-V06', DCU('innocent'), t, tail=0.3)
+    t = say(B(5, 'look_right'), 'EP1M-B05', TWO, t, chars=[pac_lie, D('nervous'), B(5, 'look_right')])
+    t = say(D('smug'), 'EP1M-V05', DCU('smug'), t, snap=(0.06 + 0.9, 1.12))
+    t = say(B(5, 'annoyed'), 'EP1M-B06', BCU('annoyed'), t, chars=[B(5, 'annoyed')], snap=(0.06 + 0.9, 1.12))
+    t = say(D('nervous'), 'EP1M-V06', DCU('nervous'), t, tail=0.3)
     # Paçoca on the floor, unimpressed (reaction)
     shots.append(dict(t0=t, t1=t + 0.6, set=SOFA, cam=head(pac_lie, 0.78, dx=30, dy=60, z=2.3), trans='dissolve', chars=[pac_lie]))
     t += 0.6
@@ -84,14 +97,17 @@ def scene():
     t = shots[-1]['t1']
     # Bia finds the story: close-up, then the phone fills the frame from "o boy cozinhou pra mim"
     a = t + 0.15; cut = a + 3.35
-    shots.append(dict(t0=t, t1=cut, set=SOFA, cam=BCU('shocked'), trans='dissolve', chars=[bia['shocked']],
-                      talk=[line(bia['shocked'], 'EP1M-B07', a)]))
+    # she holds the phone up and reads it (pose 3, eyes down at the screen), then the screen fills the frame
+    shots.append(dict(t0=t, t1=cut, set=SOFA, cam=BCU('reading'), trans='dissolve', chars=[B(3, 'reading')],
+                      talk=[line(B(3, 'reading'), 'EP1M-B07', a)]))
     shots.append(dict(t0=cut, t1=a + L['EP1M-B07'] + 0.35, card=K + 'story_marmita.png', trans='dissolve'))
     t = shots[-1]['t1']
-    t = say(davi['shocked'], 'EP1M-V07', DCU('shocked'), t)
-    t = say(bia['smug'], 'EP1M-B08', BCU('smug'), t, chars=[bia['smug']], snap=(0.06 + L['EP1M-B08'] - 0.55, 1.15))
-    t = say(bia['smug'], 'EP1M-B09', BCU('smug'), t, chars=[bia['smug']], trans='glide', glide_from=BCU('smug'), tail=0.05)
-    t = say(davi['shocked'], 'EP1M-V08', DCU('shocked'), t, snap=(0.06 + 1.12, 1.18))
+    t = say(D('look_left'), 'EP1M-V07', DCU('look_left'), t)
+    t = say(B(3, 'smug'), 'EP1M-B08', BCU('smug'), t, chars=[B(3, 'smug')], snap=(0.06 + L['EP1M-B08'] - 0.55, 1.15))
+    # "Vou responder o story." -> she types (pose 4, eyes on the phone); typing sound starts here
+    audio.append((X + 'sfx_typing.wav', t + 0.3, 0, 1.4, 0.3))
+    t = say(B(4, 'reading'), 'EP1M-B09', BCU('reading'), t, chars=[B(4, 'reading')], tail=0.25)
+    t = say(D('shocked'), 'EP1M-V08', DCU('shocked'), t, snap=(0.06 + 1.12, 1.18))
     # Bia's reply, read over the phone (typing, then sent)
     a = t + 0.2
     shots.append(dict(t0=t, t1=a + L['EP1M-B10'] + 0.35, card=K + 'story_marmita_reply.png', trans='dissolve'))

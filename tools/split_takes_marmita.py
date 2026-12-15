@@ -6,7 +6,8 @@ and the line texts into src/text_pacoca.json."""
 import json, subprocess, sys, os
 T = '/home/claude/takes_ep1m/'
 CUTS = [  # Ep. 1 "A Marmita da Bia" (test run, 2026-12-14): one take per character, flow 5UgDtdB85qYxM73uMAqX
-    ('EP1M-B01', 'Bia', 0.0, 4.95, 'Quem comeu a porra do meu strogonoff? Tava escrito "Bia. Não mexe"!'),
+    # user 2026-12-15: no swear in Bia's opening line -> re-recorded alone (BiaB01, 29 credits); no bleep on B01 any more
+    ('EP1M-B01', 'BiaB01', 0.0, None, 'Quem comeu o meu strogonoff? Tava escrito "Bia. Não mexe"!'),
     ('EP1M-V01', 'Davi', 0.0, 0.94, 'Que strogonoff?'),
     ('EP1M-B02', 'Bia', 6.44, 10.69, 'O da marmita. Com meu nome. Em caneta permanente.'),
     ('EP1M-V02', 'Davi', 2.82, 5.77, 'Ah, aquele. Tava com uma cara estranha.'),
