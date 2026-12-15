@@ -94,7 +94,7 @@ def scene():
     end = a + L['EP4-P02'] + 0.05
     shots.append(dict(t0=pop, t1=end, set=SOFA, cam=PCU, trans='dissolve', push=0.04,
                       chars=[P(1, 'smug')], talk=[(P(1, 'smug'), 'EP4-P02', a, 0, L['EP4-P02'])]))
-    # then he holds a big smile, tongue out (user): one whole drawing, Canva MAHd0v6nh4I, keyed by tools/key_static.py
+    # then he holds a big smile, tongue out (user): one whole drawing, Canva MAHd067dQQM (eyes open, 2 front legs), keyed by tools/key_static.py
     subprocess.run(['python3', 'tools/key_static.py', S + 'pacoca_tongue.png', 'public/kit2/talk_pac3f7_tongue_X.png'], check=True)
     p1 = P(1, 'smug'); tongue = Char('pac', 7, 'tongue', p1.x, p1.y, p1.h * 0.97, shadow=(260, 26))
     shots.append(dict(t0=end, t1=end + 2.0, set=SOFA, cam=PCU, trans=None, push=0.03, chars=[tongue]))
