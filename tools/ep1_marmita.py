@@ -22,12 +22,13 @@ def scene():
     # sofa: Davi sits on the right cushion; Bia stands on the floor on the left, clear of him; Paçoca lies in front
     DV = (760, 1500, 840)      # adult size (was 640); feet on the floor (y 1500, in front of the sofa base), seat on the cushion
     davi = {e: Char('davi2', 0, e, *DV, shadow=(240, 22)) for e in ['innocent', 'suspicious', 'shocked', 'smug']}
-    davi_pt = Char('davi2', 1, 'shocked', DV[0] - 20, DV[1], DV[2], shadow=(240, 22))   # pose 1: pointing frame-left at Paçoca;
+    davi_pt = Char('davi2', 1, 'innocent', DV[0] - 5, DV[1], DV[2], shadow=(240, 22))   # pose 1: pointing frame-left at Paçoca;
     # its box includes the arm, so x is shifted 35 px left to keep his legs exactly where pose 0 has them
     BS = (215, 1665, 1060)
     bia = {e: Char('bia2', 2, e, *BS, shadow=(340, 32)) for e in ['bored', 'suspicious', 'shocked', 'smug']}
     # Paçoca sits on the sofa between them (left of Davi, clear of Bia), right where Davi's finger ends
     pac_lie = Char('pac', 0, 'unimpressed', 420, 1203, 380, shadow=(250, 26))
+    pac_pt = Char('pac', 0, 'unimpressed', 355, 1203, 380, shadow=(250, 26))   # blame shot: a little left, so the finger stops short
     # Paçoca's confessional: alone, sitting on the middle cushion
     pac_c = {e: Char('pac', 0, e, 472, 1203, 400, shadow=(260, 26)) for e in ['neutral', 'unimpressed', 'smug']}
 
@@ -62,7 +63,9 @@ def scene():
     t = say(davi['smug'], 'EP1M-V03', DCU('smug'), t)
     t = say(bia['bored'], 'EP1M-B04', BCU('bored'), t, chars=[bia['bored']], tail=0.4)
     # Davi panics and points at Paçoca on the floor (Bia out of shot, so the arm reads clearly)
-    t = say(davi_pt, 'EP1M-V04', (615, 1060, 1.12), t, chars=[pac_lie, davi_pt], snap=(0.06 + 0.5, 1.15))
+    # user 2026-12-14: the blame was "a little aggressive" -> innocent face (not shocked), no snap zoom, a calm wider
+    # two-shot with a slow push, finger stopping short of Paçoca instead of in his face
+    t = say(davi_pt, 'EP1M-V04', (515, 1090, 1.1), t, chars=[pac_pt, davi_pt], push=0.03)
     t = say(bia['suspicious'], 'EP1M-B05', TWO, t, chars=[pac_lie, davi['innocent'], bia['suspicious']])
     t = say(davi['smug'], 'EP1M-V05', DCU('smug'), t, snap=(0.06 + 0.9, 1.12))
     t = say(bia['bored'], 'EP1M-B06', BCU('bored'), t, chars=[bia['bored']], snap=(0.06 + 0.9, 1.12))
