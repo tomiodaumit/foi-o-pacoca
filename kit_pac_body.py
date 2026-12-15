@@ -29,8 +29,11 @@ def neck(b):
     """neck opening: top rows of the body; centre x of the topmost 25 px of the silhouette"""
     m = b[..., 3] > 128; ys = np.nonzero(m.any(1))[0]; t = ys.min()
     xs = np.nonzero(m[t:t + 25].any(0))[0]
-    if len(xs) and (xs.max() - xs.min()) > 0.8 * b.shape[1]:   # standing pose: tail also reaches the top; take the widest run on the right
-        row = m[t + 20]; runs = np.split(np.nonzero(row)[0], np.where(np.diff(np.nonzero(row)[0]) > 1)[0] + 1)
+    # if anything else reaches the top too (the tail: standing and popcorn poses), use the widest run = the neck
+    # (user 2026-12-15: "Paçoca's head is not attached to the body" in the popcorn pose)
+    row = m[t + 20]; nz = np.nonzero(row)[0]
+    runs = np.split(nz, np.where(np.diff(nz) > 1)[0] + 1) if len(nz) else []
+    if len(runs) > 1:
         xs = max(runs, key=len)
     return t, (xs.min() + xs.max()) / 2
 
