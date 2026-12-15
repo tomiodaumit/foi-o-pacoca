@@ -19,11 +19,13 @@ CHARS = {
     # heads MAHdtNqyTLo (mustache kept, no mouth), mouths MAHdtDUbDME (outlined skin patches: erode them away),
     # ref MAHdtFADiXg. Lines come out 4 px -> grow the head outlines by 1 px to match Paçoca's 6 px.
     # rotating cast (light puppet): 4 heads (2x2), shared mouth sheet. Dirce: ref MAHdtYYabD4, heads MAHdtbtMPTM
-    'dirce': dict(heads='dirce_heads.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3,
-                  thicken=1, head_thicken=1, expr=['neutral', 'suspicious', 'shocked', 'smug'], rows=2),
+    # dirce heads_all = old + MAHdzLQBVH8 (x1.066)
+    'dirce': dict(heads='dirce_heads_all.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3,
+                  thicken=1, head_thicken=1, expr=['neutral', 'suspicious', 'shocked', 'smug', 'blink', 'look_right', 'whisper', 'furious'], rows=4),
     # Neide: ref MAHdtaIYc-M, heads MAHdtXAVsMM (outlines already 6 px)
-    'neide': dict(heads='neide_heads.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3,
-                  thicken=1, expr=['neutral', 'suspicious', 'shocked', 'smug'], rows=2),
+    # neide heads_all = old + MAHdzLVQ1es (x1.10, look_left head mirrored)
+    'neide': dict(heads='neide_heads_all.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3,
+                  thicken=1, expr=['neutral', 'suspicious', 'shocked', 'smug', 'blink', 'look_left', 'thrilled', 'innocent'], rows=4),
     # Jorge: ref MAHdtWs5Sb8, heads MAHdtT6XIik: mouth goes in the bare patch inside the goatee, goatee in front
     'jorge': dict(heads='jorge_heads.png', mouths='marcao_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=16,
                   thicken=1, head_thicken=1, goatee=True, nose_pick='top', expr=['neutral', 'offended', 'shocked', 'smug'], rows=2),

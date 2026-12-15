@@ -20,10 +20,12 @@ CHARS = {
     # bodies Canva MAHdtGn-ifs (0 sit, 1 pointing [redo pending: pointed at camera], 2 hands on hips, 3 shrug);
     # ref MAHdtFADiXg. Dark-green t-shirt -> strict key; outlines thickened 1 px like his heads.
     # Dirce: bodies MAHdtcDFjEs (0 standing hands clasped, 1 sitting hands in lap) + MAHdt8H5a-I (2 sitting, offering a biscuit frame-left) -> dirce_bodies3.png; lilac cardigan = 'shirt' test
-    'dirce': dict(bodies='dirce_bodies3.png', ref='dirce_ref.png', stand=0, n=3, thicken=1, head_front=24, head_dy=-22,
+    'dirce': dict(bodies='dirce_bodies_all.png', ref='dirce_ref.png', stand=0, n=6,  # + MAHdzMq4ib0: 3 whisper lean, 4 hands on hips, 5 hand on chest
+                  thicken=1, head_front=24, head_dy=-22,
                   shirt=lambda c: (c[..., 0] > 140) & (c[..., 0] < 215) & (c[..., 2] > 170) & (c[..., 2] - c[..., 1] > 25)),
     # Neide: bodies MAHdtRS90B4 (0 sitting gossip hand, 1 standing with phone); teal blouse -> strict key
-    'neide': dict(bodies='neide_bodies.png', ref='neide_ref.png', stand=1, n=2, strict_key=True,
+    'neide': dict(bodies='neide_bodies_all.png', ref='neide_ref.png', stand=1, n=5,  # + MAHdzJfnle0: 2 eager lean, 3 hands up, 4 hand on chest
+                  strict_key=True,
                   shirt=lambda c: (c[..., 0] < 80) & (c[..., 1] > 55) & (c[..., 1] < 140) & (c[..., 2] > 50) & (c[..., 2] < 140) & (c[..., 1] - c[..., 0] > 25)),
     # Jorge: bodies MAHdtYCb26M (0 sitting + skewer, 1 standing + skewer, hand on chest); blue floral shirt test
     'jorge': dict(bodies='jorge_bodies.png', ref='jorge_ref.png', stand=1, n=2, thicken=1,

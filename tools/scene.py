@@ -56,6 +56,25 @@ class Char:
         return self.x, self.y - self.h * frac
 
 
+
+_fitc = {}
+
+
+def fit(c, pose, e, x, y, h, ref_pose, **kw):
+    """a Char that keeps the same FEET spot and body scale whatever the pose (poses differ in box width from arms and
+    in height from leaning). One object per look, because talk entries find the drawn character by identity."""
+    k = (c, pose, e, x, y, h, ref_pose)
+    if k not in _fitc:
+        def box(p):
+            a = img(f'public/kit2/talk_{c}3f{p}_{e}_X.png')[..., 3] > 128
+            ys = np.nonzero(a.any(1))[0]; xs = np.nonzero(a.any(0))[0]
+            lo = a[int(ys.max() - 0.08 * (ys.max() - ys.min())):ys.max()]; fx = np.nonzero(lo.any(0))[0]
+            return ys.max() - ys.min(), (xs.min() + xs.max()) / 2, (fx.min() + fx.max()) / 2
+        hr = box(ref_pose)[0]; hp, cx, fx = box(pose)
+        H = h * hp / hr; sc = H / hp
+        _fitc[k] = Char(c, pose, e, x - (fx - cx) * sc, y, H, **kw)
+    return _fitc[k]
+
 def shadow_sprite(w, h):
     k = f'shadow{w}x{h}'
     if k not in _cache:

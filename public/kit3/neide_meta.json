@@ -8,7 +8,8 @@
   ],
   "scale": 0.489,
   "chin": 434,
-  "headw": 512
+  "headw": 512,
+  "top": 4
  },
  "suspicious": {
   "nose": [
@@ -19,7 +20,8 @@
   ],
   "scale": 0.489,
   "chin": 434,
-  "headw": 510
+  "headw": 510,
+  "top": 4
  },
  "shocked": {
   "nose": [
@@ -30,7 +32,8 @@
   ],
   "scale": 0.489,
   "chin": 441,
-  "headw": 514
+  "headw": 514,
+  "top": 4
  },
  "smug": {
   "nose": [
@@ -41,6 +44,55 @@
   ],
   "scale": 0.5,
   "chin": 437,
-  "headw": 510
+  "headw": 510,
+  "top": 4
+ },
+ "blink": {
+  "nose": [
+   255,
+   296,
+   323,
+   43
+  ],
+  "scale": 0.478,
+  "chin": 427,
+  "headw": 513,
+  "top": 4
+ },
+ "look_left": {
+  "nose": [
+   268,
+   297,
+   324,
+   43
+  ],
+  "scale": 0.478,
+  "chin": 428,
+  "headw": 517,
+  "top": 4
+ },
+ "thrilled": {
+  "nose": [
+   257,
+   301,
+   329,
+   44
+  ],
+  "scale": 0.489,
+  "chin": 434,
+  "headw": 517,
+  "top": 4
+ },
+ "innocent": {
+  "nose": [
+   258,
+   303,
+   330,
+   44
+  ],
+  "scale": 0.489,
+  "chin": 433,
+  "headw": 520,
+  "top": 4
  }
 }
