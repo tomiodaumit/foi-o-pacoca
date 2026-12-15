@@ -91,8 +91,13 @@ def scene():
     a = t + 0.2; pop = a + 8.1
     shots.append(dict(t0=t, t1=pop, set=SOFA, cam=PCU, trans='dissolve', push=0.05,
                       chars=[P(5, 'smug')], talk=[line(P(5, 'smug'), 'EP4-P02', a)]))
-    shots.append(dict(t0=pop, t1=a + L['EP4-P02'] + 1.8, set=SOFA, cam=PCU, trans='dissolve', push=0.04,
-                      chars=[P(1, 'happy')], talk=[(P(1, 'happy'), 'EP4-P02', a, 0, L['EP4-P02'])]))
+    end = a + L['EP4-P02'] + 0.05
+    shots.append(dict(t0=pop, t1=end, set=SOFA, cam=PCU, trans='dissolve', push=0.04,
+                      chars=[P(1, 'smug')], talk=[(P(1, 'smug'), 'EP4-P02', a, 0, L['EP4-P02'])]))
+    # then he holds a big smile, tongue out (user): one whole drawing, Canva MAHd0v6nh4I, keyed by tools/key_static.py
+    subprocess.run(['python3', 'tools/key_static.py', S + 'pacoca_tongue.png', 'public/kit2/talk_pac3f7_tongue_X.png'], check=True)
+    p1 = P(1, 'smug'); tongue = Char('pac', 7, 'tongue', p1.x, p1.y, p1.h * 0.97, shadow=(260, 26))
+    shots.append(dict(t0=end, t1=end + 2.0, set=SOFA, cam=PCU, trans=None, push=0.03, chars=[tongue]))
     t = shots[-1]['t1']
     audio.append(('public/audio/music/music_pacoca.wav', 0, 0, None, 0.14, f'aloop=loop=1:size={60 * 44100},atrim=0:{t:.2f}'))
     for sh in shots:
