@@ -15,7 +15,7 @@ EXPR = ['neutral', 'happy', 'scared', 'suspicious', 'sad', 'determined', 'angry'
 VIS = 'ABCDEFGHX'
 CHARS = {
     # heads: Canva MAHdq0ulK8k, mouths: MAHdq9RlLDE (no lips), reference MAHdqs0KIgk
-    'mae': dict(heads='mae_heads_all.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3, thicken=1,
+    'mae': dict(heads='mae_heads_all.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3, thicken=1, head_thin=2,   # user: head outline too thick (8 px -> ~5 px)
                 expr=EXPR + ['blink', 'look_right', 'look_left', 'look_down'], rows=5),   # + derived from her neutral (mae_heads3d.png);
                 # Canva heads 2 MAHd1O_EaSI not used: different skin/eyes/no nose (use scared / happy / suspicious instead)
     # heads MAHdtNqyTLo (mustache kept, no mouth), mouths MAHdtDUbDME (outlined skin patches: erode them away),
@@ -144,6 +144,27 @@ def thicken_lines(h, px):
     out = h.copy(); out[g, :3] = (20, 14, 12); return out
 
 
+def thin_lines(h, px):
+    """make a head's black outlines thinner (by ~px on each side) without losing thin lines: only near-neutral
+    black counts as line (not dark-brown hair); a line keeps its core (distance > px) plus a 1-px skeleton, so
+    eyes and brows survive; the trimmed edge takes the colour next to it, or goes transparent at the outside"""
+    import cv2
+    from skimage.morphology import skeletonize
+    c = h[..., :3]; d = (c.max(2) < 70) & (c.max(2) - c.min(2) < 30) & (h[..., 3] > 200)
+    dist = ndi.distance_transform_edt(d)
+    keep = (dist > px) | ndi.binary_dilation(skeletonize(d), iterations=1)
+    keep &= d
+    gone = d & ~keep
+    out = h.copy()
+    rgb = np.ascontiguousarray(c.clip(0, 255).astype(np.uint8))
+    rgb = cv2.inpaint(rgb, (gone | (h[..., 3] < 128)).astype(np.uint8) * 255, 4, cv2.INPAINT_TELEA)
+    out[gone, :3] = rgb[gone]
+    outside = ndi.binary_dilation(h[..., 3] < 128, iterations=px + 2)
+    trim = gone & outside & ~ndi.binary_dilation(keep & ~outside, iterations=0)
+    out[trim, 3] = 0
+    return out
+
+
 def build(name):
     cf = CHARS[name]
     ex = list(cf.get('expr', EXPR))
@@ -183,6 +204,7 @@ def build(name):
         chin = int(cy) + 4 + int(np.argmax(col[int(cy) + 4:]))
         hx = np.nonzero((h[..., 3] > 128).any(0))[0]; hy_top = int(np.nonzero((h[..., 3] > 128).any(1))[0].min())
         meta[e] = dict(nose=[round(float(nx)), int(ntop), int(nbot), int(nw)], scale=round(float(sc), 3), chin=chin, headw=int(hx.max() - hx.min()), top=hy_top)
+        if cf.get('head_thin'): h = thin_lines(h, cf['head_thin'])   # after the nose/chin are measured on the original lines
         row = []
         for v, m in zip(VIS, mouths):
             ms = resize(m, sc)

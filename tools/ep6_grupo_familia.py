@@ -26,7 +26,6 @@ def scene():
     # boteco flashback: Cláudia at the karaoke corner, Neide on a chair at the front table, filming
     Cbar = lambda e: fit('mae', 6, e, 690, 1330, 820, 2, shadow=(260, 26))
     Nbar = lambda e: fit('neide', 7, e, 560, 1130, 560, 0, shadow=(200, 18))
-    subprocess.run(['python3', 'tools/key_static.py', S + 'pacoca_tongue.png', 'public/kit2/talk_pac3f7_tongue_X.png'], check=True)
 
     def head(c, f=0.86, dx=0, dy=0, z=2.0):          # camera kept inside the 944-wide sets
         x, y = c.head_world(f); m = 540 / z; return (min(max(x + dx, m), 944 - m), y + dy, z)
@@ -95,12 +94,11 @@ def scene():
     t = say(N(0, 'innocent'), 'EP6-N08', CU(N(0, 'innocent')), t, gap=0.3)
     t = say(C(0, 'smug'), 'EP6-C09', TWO, t, chars=[C(0, 'smug'), P(0, 'neutral'), N(0, 'look_left')], gap=0.4)
     t = say(N(0, 'smug'), 'EP6-N09', TWO, t, chars=[C(0, 'look_right'), P(0, 'neutral'), N(0, 'smug')], tail=0.3)
-    # Paçoca to the viewer, close: secret lean, then the tongue-out smile (Canva MAHd067dQQM)
+    # Paçoca to the viewer, close: secret lean, then paws crossed, smug (user didn't like the tongue-out face here)
     a = t + 0.2; end = a + L['EP6-P03'] + 0.05
     shots.append(dict(t0=t, t1=end, set=SOFA, cam=PCU, trans='dissolve', push=0.06,
                       chars=[P(5, 'smug')], talk=[line(P(5, 'smug'), 'EP6-P03', a)]))
-    p5 = P(5, 'smug'); tongue = Char('pac', 7, 'tongue', p5.x, p5.y, p5.h * 0.97, shadow=(240, 26))
-    shots.append(dict(t0=end, t1=end + 2.0, set=SOFA, cam=PCU, trans=None, push=0.03, chars=[tongue]))
+    shots.append(dict(t0=end, t1=end + 1.8, set=SOFA, cam=PCU, trans='dissolve', push=0.03, chars=[P(6, 'smug')]))
     t = shots[-1]['t1']
     audio.append(('public/audio/music/music_pacoca.wav', 0, 0, None, 0.14, f'aloop=loop=1:size={60 * 44100},atrim=0:{t:.2f}'))
     for sh in shots:

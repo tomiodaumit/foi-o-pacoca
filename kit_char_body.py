@@ -16,7 +16,7 @@ EXPR = ['neutral', 'happy', 'scared', 'suspicious', 'sad', 'determined', 'angry'
 VIS = 'ABCDEFGHX'
 CHARS = {
     # bodies Canva MAHdq3n_z-w: 0 sit, 1 point, 2 hands on hips, 3 shrug; ref MAHdqs0KIgk
-    'mae': dict(bodies='mae_bodies_all.png', ref='mae_ref.png', stand=2, n=7,  # + MAHd1GVIKQs (x0.81): 4 sit arms crossed, 5 sit hand on chest, 6 stand karaoke mic + beer
+    'mae': dict(bodies='mae_bodies_all.png', ref='mae_ref.png', stand=2, n=7, pose_fix={6: (27, 12)}, body_thin=(2, [0, 1, 2, 3]),  # + MAHd1GVIKQs (x0.81): 4 sit arms crossed, 5 sit hand on chest, 6 stand karaoke mic + beer
                  shirt=lambda c: (c[..., 0] > 220) & (c[..., 1] > 150) & (c[..., 1] < 200) & (c[..., 2] < 120)),
     # bodies Canva MAHdtGn-ifs (0 sit, 1 pointing [redo pending: pointed at camera], 2 hands on hips, 3 shrug);
     # ref MAHdtFADiXg. Dark-green t-shirt -> strict key; outlines thickened 1 px like his heads.
@@ -25,7 +25,7 @@ CHARS = {
                   thicken=1, head_front=24, head_dy=-22,
                   shirt=lambda c: (c[..., 0] > 140) & (c[..., 0] < 215) & (c[..., 2] > 170) & (c[..., 2] - c[..., 1] > 25)),
     # Neide: bodies MAHdtRS90B4 (0 sitting gossip hand, 1 standing with phone); teal blouse -> strict key
-    'neide': dict(bodies='neide_bodies_all.png', ref='neide_ref.png', stand=1, n=8,  # + MAHd1GI5jN8 (x0.96): 5 sit reading phone up, 6 sit relaxed point left, 7 sit filming + chope  # + MAHdzJfnle0: 2 eager lean, 3 hands up, 4 hand on chest
+    'neide': dict(bodies='neide_bodies_all.png', ref='neide_ref.png', stand=1, n=8, pose_fix={7: (70, 10)},  # + MAHd1GI5jN8 (x0.96): 5 sit reading phone up, 6 sit relaxed point left, 7 sit filming + chope  # + MAHdzJfnle0: 2 eager lean, 3 hands up, 4 hand on chest
                   strict_key=True,
                   shirt=lambda c: (c[..., 0] < 80) & (c[..., 1] > 55) & (c[..., 1] < 140) & (c[..., 2] > 50) & (c[..., 2] < 140) & (c[..., 1] - c[..., 0] > 25)),
     # Jorge: bodies MAHdtYCb26M (0 sitting + skewer, 1 standing + skewer, hand on chest); blue floral shirt test
@@ -83,6 +83,10 @@ def setup(name):
     if cf.get('thicken'):
         from kit_char import thicken_lines
         bodies = [thicken_lines(b, cf['thicken']) for b in bodies]
+    if cf.get('body_thin'):                    # (px, [pose indices]): thin heavy outlines to match newer art
+        from kit_char import thin_lines
+        px, which = cf['body_thin']
+        bodies = [thin_lines(b, px) if i in which else b for i, b in enumerate(bodies)]
     bs, bt, bb = shirt_top(bodies[cf['stand']], cf['shirt'], run=cf.get('shirt_run', 0))
     k = (bb - bs) / (rb - rs)                                   # body sheet px per reference px
     # the character's skin colour, from the neutral head's lower face
@@ -150,7 +154,7 @@ def setup(name):
             collar[neck | ring | backd | soft, 3] = 0
         clean.append((b, s, collar, t))
     return dict(k=k, ref_head_w=ref_head_w, head_to_shirt=(rs - rt), bodies=clean, head_front=cf.get('head_front'),
-                head_dy=cf.get('head_dy', 0), fit=cf.get('fit', 'width'), ref_chin=cf.get('ref_chin'), ref_top=rt, ref_shirt=rs)
+                head_dy=cf.get('head_dy', 0), pose_fix=cf.get('pose_fix', {}), fit=cf.get('fit', 'width'), ref_chin=cf.get('ref_chin'), ref_top=rt, ref_shirt=rs)
 
 
 def frame(name, st, meta, pi, e, v):
@@ -177,6 +181,8 @@ def frame(name, st, meta, pi, e, v):
         hy = round(chin_y - meta[e]['chin'] * sc) + st.get('head_dy', 0)
     else:
         hy = round(PAD + s - st['k'] * st['head_to_shirt'] - htop) + st.get('head_dy', 0)   # head_dy: per-character nudge (Dirce: chin just above the pearls)
+    fx, fy = st.get('pose_fix', {}).get(pi, (0, 0))      # manual nudge where a raised prop fooled the neck finder
+    cx += fx; hy += fy
     over(f, hs, round(100 + cx - hx_c), hy)
     over(f, collar, 100, PAD)
     hf = st.get('head_front')
