@@ -20,9 +20,9 @@ def scene():
     # kitchen: Bia standing right beside the open fridge (door x 0-435), phone in hand
     b_fridge = Char('bia2', 2, 'shocked', 600, 1230, 900, shadow=(300, 26))
     # sofa: Davi sits on the right cushion; Bia stands on the floor on the left, clear of him; Paçoca lies in front
-    DV = (760, 1440, 840)      # user 2026-12-14: Davi looked tiny next to Paçoca -> adult size
+    DV = (760, 1500, 840)      # adult size (was 640); feet on the floor (y 1500, in front of the sofa base), seat on the cushion
     davi = {e: Char('davi2', 0, e, *DV, shadow=(240, 22)) for e in ['innocent', 'suspicious', 'shocked', 'smug']}
-    davi_pt = Char('davi2', 1, 'shocked', DV[0] - 46, DV[1], DV[2], shadow=(240, 22))   # pose 1: pointing frame-left at Paçoca;
+    davi_pt = Char('davi2', 1, 'shocked', DV[0] - 20, DV[1], DV[2], shadow=(240, 22))   # pose 1: pointing frame-left at Paçoca;
     # its box includes the arm, so x is shifted 35 px left to keep his legs exactly where pose 0 has them
     BS = (215, 1665, 1060)
     bia = {e: Char('bia2', 2, e, *BS, shadow=(340, 32)) for e in ['bored', 'suspicious', 'shocked', 'smug']}
