@@ -15,7 +15,7 @@ EXPR = ['neutral', 'happy', 'scared', 'suspicious', 'sad', 'determined', 'angry'
 VIS = 'ABCDEFGHX'
 CHARS = {
     # heads: Canva MAHdq0ulK8k, mouths: MAHdq9RlLDE (no lips), reference MAHdqs0KIgk
-    'mae': dict(heads='mae_heads_all.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3, thicken=1, head_thin=2,   # user: head outline too thick (8 px -> ~5 px)
+    'mae': dict(heads='mae_heads_all.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3, thicken=1, head_thin=4,   # user: head outline too thick (face contour ~12 px -> ~4 px; the head art is small and scaled up)
                 expr=EXPR + ['blink', 'look_right', 'look_left', 'look_down'], rows=5),   # + derived from her neutral (mae_heads3d.png);
                 # Canva heads 2 MAHd1O_EaSI not used: different skin/eyes/no nose (use scared / happy / suspicious instead)
     # heads MAHdtNqyTLo (mustache kept, no mouth), mouths MAHdtDUbDME (outlined skin patches: erode them away),
