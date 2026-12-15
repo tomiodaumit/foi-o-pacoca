@@ -15,7 +15,7 @@ EXPR = ['neutral', 'happy', 'scared', 'suspicious', 'sad', 'determined', 'angry'
 VIS = 'ABCDEFGHX'
 CHARS = {
     # heads: Canva MAHdq0ulK8k, mouths: MAHdq9RlLDE (no lips), reference MAHdqs0KIgk
-    'mae': dict(heads='mae_heads_all.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3, thicken=1, head_thin=4,   # user: head outline too thick (face contour ~12 px -> ~4 px; the head art is small and scaled up)
+    'mae': dict(heads='mae_heads_all.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3, thicken=1,   # heads = Canva MAHd1zNtyhY: her ORIGINAL 12 heads redrawn with thin lines (user 2026-12-15), x1.031
                 expr=EXPR + ['blink', 'look_right', 'look_left', 'look_down'], rows=5),   # + derived from her neutral (mae_heads3d.png);
                 # Canva heads 2 MAHd1O_EaSI not used: different skin/eyes/no nose (use scared / happy / suspicious instead)
     'mae2': dict(heads='mae2_heads_all.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3, thicken=0, nose_min=20,   # her new nose is a tiny circle
@@ -195,7 +195,11 @@ def build(name):
     meta, rows = {}, []
     for i, (e, h) in enumerate(zip(ex, heads)):
         Image.fromarray(h.clip(0, 255).astype(np.uint8)).save(f'{K3}{name}_head_{i}.png')
-        nx, ntop, nbot, nw = nose(h, cf.get('nose_pick', 'centre'), cf.get('nose_min', 150))
+        try:
+            nx, ntop, nbot, nw = nose(h, cf.get('nose_pick', 'centre'), cf.get('nose_min', 150))
+            last_nose = (nx, ntop, nbot, nw)
+        except AssertionError:      # an open nose outline (e.g. Cláudia's starry 'excited'): same layout as the head before
+            nx, ntop, nbot, nw = last_nose
         sc = cf['mouth_w'] * nw / lineA
         cy = nbot + cf['mouth_dy'] * (nbot - ntop)
         must = None
