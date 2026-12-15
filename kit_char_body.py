@@ -16,7 +16,8 @@ EXPR = ['neutral', 'happy', 'scared', 'suspicious', 'sad', 'determined', 'angry'
 VIS = 'ABCDEFGHX'
 CHARS = {
     # bodies Canva MAHdq3n_z-w: 0 sit, 1 point, 2 hands on hips, 3 shrug; ref MAHdqs0KIgk
-    'mae': dict(bodies='mae_bodies.png', ref='mae_ref.png', stand=2, shirt=lambda c: (c[..., 0] > 220) & (c[..., 1] > 150) & (c[..., 1] < 200) & (c[..., 2] < 120)),
+    'mae': dict(bodies='mae_bodies_all.png', ref='mae_ref.png', stand=2, n=7,  # + MAHd1GVIKQs (x0.81): 4 sit arms crossed, 5 sit hand on chest, 6 stand karaoke mic + beer
+                 shirt=lambda c: (c[..., 0] > 220) & (c[..., 1] > 150) & (c[..., 1] < 200) & (c[..., 2] < 120)),
     # bodies Canva MAHdtGn-ifs (0 sit, 1 pointing [redo pending: pointed at camera], 2 hands on hips, 3 shrug);
     # ref MAHdtFADiXg. Dark-green t-shirt -> strict key; outlines thickened 1 px like his heads.
     # Dirce: bodies MAHdtcDFjEs (0 standing hands clasped, 1 sitting hands in lap) + MAHdt8H5a-I (2 sitting, offering a biscuit frame-left) -> dirce_bodies3.png; lilac cardigan = 'shirt' test
@@ -24,7 +25,7 @@ CHARS = {
                   thicken=1, head_front=24, head_dy=-22,
                   shirt=lambda c: (c[..., 0] > 140) & (c[..., 0] < 215) & (c[..., 2] > 170) & (c[..., 2] - c[..., 1] > 25)),
     # Neide: bodies MAHdtRS90B4 (0 sitting gossip hand, 1 standing with phone); teal blouse -> strict key
-    'neide': dict(bodies='neide_bodies_all.png', ref='neide_ref.png', stand=1, n=5,  # + MAHdzJfnle0: 2 eager lean, 3 hands up, 4 hand on chest
+    'neide': dict(bodies='neide_bodies_all.png', ref='neide_ref.png', stand=1, n=8,  # + MAHd1GI5jN8 (x0.96): 5 sit reading phone up, 6 sit relaxed point left, 7 sit filming + chope  # + MAHdzJfnle0: 2 eager lean, 3 hands up, 4 hand on chest
                   strict_key=True,
                   shirt=lambda c: (c[..., 0] < 80) & (c[..., 1] > 55) & (c[..., 1] < 140) & (c[..., 2] > 50) & (c[..., 2] < 140) & (c[..., 1] - c[..., 0] > 25)),
     # Jorge: bodies MAHdtYCb26M (0 sitting + skewer, 1 standing + skewer, hand on chest); blue floral shirt test

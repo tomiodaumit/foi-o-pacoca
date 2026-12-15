@@ -8,7 +8,8 @@
   ],
   "scale": 0.278,
   "chin": 277,
-  "headw": 241
+  "headw": 241,
+  "top": 4
  },
  "happy": {
   "nose": [
@@ -19,7 +20,8 @@
   ],
   "scale": 0.278,
   "chin": 283,
-  "headw": 244
+  "headw": 244,
+  "top": 4
  },
  "scared": {
   "nose": [
@@ -30,7 +32,8 @@
   ],
   "scale": 0.289,
   "chin": 281,
-  "headw": 240
+  "headw": 240,
+  "top": 4
  },
  "suspicious": {
   "nose": [
@@ -41,7 +44,8 @@
   ],
   "scale": 0.278,
   "chin": 279,
-  "headw": 241
+  "headw": 241,
+  "top": 4
  },
  "sad": {
   "nose": [
@@ -52,7 +56,8 @@
   ],
   "scale": 0.278,
   "chin": 279,
-  "headw": 241
+  "headw": 241,
+  "top": 4
  },
  "determined": {
   "nose": [
@@ -63,7 +68,8 @@
   ],
   "scale": 0.289,
   "chin": 282,
-  "headw": 242
+  "headw": 242,
+  "top": 4
  },
  "angry": {
   "nose": [
@@ -74,7 +80,8 @@
   ],
   "scale": 0.278,
   "chin": 280,
-  "headw": 242
+  "headw": 242,
+  "top": 4
  },
  "shocked": {
   "nose": [
@@ -85,7 +92,8 @@
   ],
   "scale": 0.278,
   "chin": 279,
-  "headw": 241
+  "headw": 241,
+  "top": 4
  },
  "smug": {
   "nose": [
@@ -96,7 +104,8 @@
   ],
   "scale": 0.278,
   "chin": 282,
-  "headw": 240
+  "headw": 240,
+  "top": 4
  },
  "embarrassed": {
   "nose": [
@@ -107,7 +116,8 @@
   ],
   "scale": 0.289,
   "chin": 282,
-  "headw": 243
+  "headw": 243,
+  "top": 4
  },
  "unimpressed": {
   "nose": [
@@ -118,7 +128,8 @@
   ],
   "scale": 0.267,
   "chin": 282,
-  "headw": 242
+  "headw": 242,
+  "top": 4
  },
  "excited": {
   "nose": [
@@ -129,6 +140,55 @@
   ],
   "scale": 0.289,
   "chin": 282,
-  "headw": 241
+  "headw": 241,
+  "top": 4
+ },
+ "blink": {
+  "nose": [
+   121,
+   200,
+   218,
+   25
+  ],
+  "scale": 0.278,
+  "chin": 277,
+  "headw": 241,
+  "top": 4
+ },
+ "look_right": {
+  "nose": [
+   121,
+   200,
+   218,
+   25
+  ],
+  "scale": 0.278,
+  "chin": 277,
+  "headw": 241,
+  "top": 4
+ },
+ "look_left": {
+  "nose": [
+   121,
+   200,
+   218,
+   25
+  ],
+  "scale": 0.278,
+  "chin": 277,
+  "headw": 241,
+  "top": 4
+ },
+ "look_down": {
+  "nose": [
+   121,
+   200,
+   218,
+   25
+  ],
+  "scale": 0.278,
+  "chin": 277,
+  "headw": 241,
+  "top": 4
  }
 }
