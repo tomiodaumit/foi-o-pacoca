@@ -22,13 +22,14 @@ def scene():
     # sofa: Davi sits on the right cushion; Bia stands on the floor on the left, clear of him; Paçoca lies in front
     DV = (760, 1500, 840)      # adult size (was 640); feet on the floor (y 1500, in front of the sofa base), seat on the cushion
     davi = {e: Char('davi2', 0, e, *DV, shadow=(240, 22)) for e in ['innocent', 'suspicious', 'shocked', 'smug']}
-    davi_pt = Char('davi2', 1, 'innocent', DV[0] - 5, DV[1], DV[2], shadow=(240, 22))   # pose 1: pointing frame-left at Paçoca;
-    # its box includes the arm, so x is shifted 35 px left to keep his legs exactly where pose 0 has them
+    # pose 1 (sheet MAHdwufYWoo): relaxed lazy point, bent elbow (user: the straight-arm point was "a little aggressive").
+    # Pose 1 leans back, so its box is 2% shorter (h 820 keeps him the same size) and its arm side is wider.
+    davi_pt = Char('davi2', 1, 'innocent', 740, DV[1], 820, shadow=(240, 22))
     BS = (215, 1665, 1060)
     bia = {e: Char('bia2', 2, e, *BS, shadow=(340, 32)) for e in ['bored', 'suspicious', 'shocked', 'smug']}
     # Paçoca sits on the sofa between them (left of Davi, clear of Bia), right where Davi's finger ends
     pac_lie = Char('pac', 0, 'unimpressed', 420, 1203, 380, shadow=(250, 26))
-    pac_pt = Char('pac', 0, 'unimpressed', 355, 1203, 380, shadow=(250, 26))   # blame shot: a little left, so the finger stops short
+    pac_pt = Char('pac', 0, 'unimpressed', 385, 1203, 380, shadow=(250, 26))   # blame shot: a little left, so the finger stops short
     # Paçoca's confessional: alone, sitting on the middle cushion
     pac_c = {e: Char('pac', 0, e, 472, 1203, 400, shadow=(260, 26)) for e in ['neutral', 'unimpressed', 'smug']}
 

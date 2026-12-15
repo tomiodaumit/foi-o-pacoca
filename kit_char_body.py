@@ -35,7 +35,7 @@ CHARS = {
     # Davi: bodies MAHdtsPxMBc (0 sitting pointing frame-left, 1 standing with the caramel fork) + MAHdt8G6A7g (2 sitting, hands on knees) -> davi_bodies3.png; dark-green shirt
     'davi': dict(bodies='davi_bodies3.png', ref='davi_ref.png', stand=1, n=3, thicken=1, strict_key=True,
                  shirt=lambda c: (c[..., 0] < 60) & (c[..., 1] > 50) & (c[..., 1] < 120) & (c[..., 2] < 80) & (c[..., 1] - c[..., 0] > 35)),
-    # Davi ADULT: bodies MAHdvAFjYfE (0 sitting hands on knees, 1 sitting pointing frame-left, 2 standing); dark-green jersey
+    # Davi ADULT: bodies MAHdwufYWoo (0 sitting hands on knees, 1 sitting relaxed lazy point frame-left (bent elbow; was a stiff straight arm in MAHdvAFjYfE), 2 standing); dark-green jersey
     # Bia ADULT (22): bodies MAHdvTwXMBg (0 sitting with phone, 1 sitting pointing frame-left, 2 standing); black tee, pink headphones
     'bia2': dict(bodies='bia2_bodies.png', ref='bia_adult_ref.png', stand=2, n=3, thicken=1, shirt=lambda c: c.max(2) < 45),
     'davi2': dict(bodies='davi2_bodies.png', ref='davi_adult_ref.png', stand=2, n=3, thicken=1, strict_key=True, crew=True, crew_trim=14, head_dy=52,
