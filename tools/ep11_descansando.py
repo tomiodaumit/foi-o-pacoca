@@ -49,13 +49,13 @@ def scene():
         audio.append((A + key + '.wav', at, 0, None, 1.0))
         return (ch, key, at, 0.0, L[key])
 
-    def say(ch, key, t, gap=0.06, tail=0.06, z=2.5, **kw):
+    def say(ch, key, t, gap=0.06, tail=0.06, z=2.15, **kw):
         """a speaking shot: close-up CENTRED on the speaker"""
         a = t + gap; y = ch.head_world(0.80)[1]; x = hx(ch); m = 540 / z
         if not m <= x <= 944 - m:
             dx = min(max(x, m), 944 - m) - x
             ch = Char(ch.c, ch.pose, ch.expr, ch.x + dx, ch.y, ch.h, shadow=ch.shadow, blink=ch.blink); x += dx
-        shots.append(dict(t0=t, t1=a + L[key] + tail, set=SOFA, cam=(x, y + 55, z), trans=kw.pop('trans', 'dissolve'),
+        shots.append(dict(t0=t, t1=a + L[key] + tail, set=SOFA, cam=(x, y + 90, z), trans=kw.pop('trans', 'dissolve'),
                           chars=[ch], talk=[line(ch, key, a)], **kw))
         return shots[-1]['t1']
 
@@ -74,8 +74,7 @@ def scene():
     pac = P(0, 'neutral')
 
     # establishing (silent): Cláudia dressed up in front of the sofa, Marcão glued to the TV
-    shots.append(dict(t0=0, t1=1.3, set=SOFA, cam=TWO, trans=None, push=0.05, chars=[pac, M(0, 'neutral'), CS(10, 'suspicious')]))
-    t = say(CS(10, 'suspicious'), 'EP11-C01', 1.3, trans='dissolve')
+    t = say(CS(10, 'suspicious'), 'EP11-C01', 0.0, gap=0.05, trans=None)
     t = say(M(5, 'neutral'), 'EP11-M01', t)
     t = card('tv_ep11_live.png', t, 1.0)
     t = say(CS(11, 'angry'), 'EP11-C02', t, snap=(0.06 + 1.9, 1.1))
@@ -95,11 +94,11 @@ def scene():
                       chars=[C(9, 'unimpressed'), SLEEP], talk=snore(t + 0.2, 2)))
     t += 3.4
     # the snore, close and centred on him
-    shots.append(dict(t0=t, t1=t + L['EP11-SNORE'] + 0.5, set=SOFA, cam=(hx(SLEEP), SLEEP.y - SLEEP.h * 0.68, 2.3),
+    shots.append(dict(t0=t, t1=t + L['EP11-SNORE'] + 0.5, set=SOFA, cam=(hx(SLEEP), SLEEP.y - SLEEP.h * 0.6, 2.0),
                       trans='dissolve', push=0.04, chars=[SLEEP], talk=snore(t + 0.15, 1, 0.9)))
     t = shots[-1]['t1']
     t = say(C(9, 'angry'), 'EP11-C06', t, snap=(0.06 + 1.1, 1.12))
-    t = say(M(4, 'shocked'), 'EP11-M05', t, trans=None, snap=(0.05, 1.08), z=2.4)
+    t = say(M(4, 'shocked'), 'EP11-M05', t, trans=None, snap=(0.05, 1.08), z=2.0)
     # "Acabou faz uma hora, seu [bip]. Foi três a dois.": cut to the full-time score on "Foi três a dois"
     t = say(C(9, 'angry'), 'EP11-C07', t)
     tv = shots[-1]['talk'][0][2] + 1.95; end = shots[-1]['t1']; shots[-1]['t1'] = tv
@@ -107,18 +106,19 @@ def scene():
     t = shots[-1]['t1']
     t = say(M(5, 'scared'), 'EP11-M06', t)
     t = say(C(9, 'suspicious'), 'EP11-C08', t)
-    # blame: Marcão stands and points, centred on him; then Paçoca's silent reaction with the finger entering frame
-    Mp = fit('marcao', 1, 'shocked', 690, 1640, 860, 0, shadow=(250, 24), blink='blink')
-    t = say(Mp, 'EP11-M07', t, z=2.3)
-    Pr = P(0, 'unimpressed'); gapx = -15
+    # blame: one pulled-back shot with BOTH (user 2026-12-16): Marcão standing, pointing at Paçoca on the sofa, the
+    # fingertip stopping ~15 px short of him; camera between them, both whole in frame
+    Pr = fit('pac', 0, 'unimpressed', 300, 1203, 350, 0, shadow=(240, 26), blink='blink'); gapx = -15   # room for Marcão's arm
     Mf = fit('marcao', 1, 'shocked', 690, 1640, 860, 0, shadow=(250, 24))
-    Mf = Char('marcao', 1, 'shocked', Mf.x + (edge(Pr, +1) + gapx - edge(Mf, -1)), Mf.y, Mf.h, shadow=(250, 24))
-    shots.append(dict(t0=t, t1=t + 1.1, set=SOFA, cam=(hx(Pr) + 70, Pr.y - Pr.h * 0.55, 1.9), trans=None, push=0.04,
-                      chars=[Pr, Mf]))
-    t += 1.1
+    Mf = Char('marcao', 1, 'shocked', Mf.x + (edge(Pr, +1) + gapx - edge(Mf, -1)), Mf.y, Mf.h, shadow=(250, 24), blink='blink')
+    zb = 1.15; cxb = min(max((hx(Pr) + hx(Mf)) / 2, 540 / zb), 944 - 540 / zb)
+    a = t + 0.06
+    shots.append(dict(t0=t, t1=a + L['EP11-M07'] + 0.6, set=SOFA, cam=(cxb, Mf.y - Mf.h * 0.52, zb), trans='dissolve', push=0.04,
+                      chars=[Pr, Mf], talk=[line(Mf, 'EP11-M07', a)]))
+    t = shots[-1]['t1']
     # Paçoca's confessional, centred close
     a = t + 0.2; split = a + 3.6
-    p5 = P(5, 'smug'); MED = (hx(p5), pac.y - pac.h * 0.62, 2.3); PCU = (hx(p5), pac.y - pac.h * 0.70, 3.0)
+    p5 = P(5, 'smug'); MED = (hx(p5), pac.y - pac.h * 0.58, 2.0); PCU = (hx(p5), pac.y - pac.h * 0.66, 2.6)
     shots.append(dict(t0=t, t1=split, set=SOFA, cam=MED, trans='dissolve', push=0.05, chars=[P(5, 'unimpressed')],
                       talk=[line(P(5, 'unimpressed'), 'EP11-P01', a)]))
     shots.append(dict(t0=split, t1=a + L['EP11-P01'] + 0.3, set=SOFA, cam=PCU, trans='glide', glide_from=MED, push=0.04,
@@ -128,7 +128,7 @@ def scene():
     t = say(CS(12, 'unimpressed'), 'EP11-C09', t)
     t = say(M(5, 'unimpressed'), 'EP11-M08', t, gap=0.2)
     t = say(CS(10, 'smug'), 'EP11-C10', t)
-    shots.append(dict(t0=t, t1=t + L['EP11-SNORE'] + 0.5, set=SOFA, cam=(hx(SLEEP), SLEEP.y - SLEEP.h * 0.68, 2.3),
+    shots.append(dict(t0=t, t1=t + L['EP11-SNORE'] + 0.5, set=SOFA, cam=(hx(SLEEP), SLEEP.y - SLEEP.h * 0.6, 2.0),
                       trans='dissolve', push=0.04, chars=[SLEEP], talk=snore(t + 0.15, 1, 0.8)))
     t = shots[-1]['t1']
     # Paçoca to the viewer, centred close: "Quem desligou o despertador?" ... on "Fui eu." cut to him in Marcão's

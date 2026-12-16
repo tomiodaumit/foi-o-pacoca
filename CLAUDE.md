@@ -24,12 +24,12 @@ Canva IDs, per-episode notes), `claude/handoff-pacoca.md`, `claude/Formato do Ep
 - 61+ s per episode; no title/end cards, no audience, no name tags, faint logo, soft ending.
 - Paçoca: voice rNNT4bjZrU5AEFnkWCUO, stability 0.4, similarity 0.75, no mood tags; he ends each episode with a
   personal line to the viewer in a personality pose. Whenever Paçoca talks, frame him CLOSE (user 2026-12-15: head-and-chest,
-  cam z ≈ 2.3, gliding to ≈ 3.0 on the punch). Props only when the story calls for them (no popcorn by default).
+  cam z ≈ 2.0, gliding to ≈ 2.6 on the punch). Props only when the story calls for them (no popcorn by default).
   Never use Paçoca body pose 1 ("chest"): it has three front legs (user 2026-12-15). Count legs on every new pose.
 - **Whoever is talking is CENTRED in frame** (user 2026-12-16): every speaking shot is a close-up centred on the
-  speaker (cam x = their head x, z ≈ 2.5, head-and-chest, full head with headroom); no talking in wide shots. Place characters so a centred z 2.5
-  close-up stays inside the 944-wide set (x between ~216 and ~728). A blame point = speaker close-up, then a silent
-  reaction shot of the accused with the finger entering frame and stopping short.
+  speaker (cam x = their head x, z ≈ 2.15, head-and-chest, full head with headroom; user 2026-12-16 "pull back a little"); no talking in wide shots. Place characters so a centred z 2.15
+  close-up stays inside the 944-wide set (x between ~251 and ~693; the scene slides a lone speaker inside if needed). A blame point = ONE pulled-back shot with both the accuser and the accused (user 2026-12-16),
+  the finger stopping short.
 - Seated characters' feet touch the floor; a pointing finger stops at the person accused; no overlapping characters.
 - Estimate ElevenLabs credits before generating; ask before deleting anything.
 
