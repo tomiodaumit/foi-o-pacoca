@@ -27,6 +27,7 @@ CUTS = [  # Ep. 11 "Só Descansando os Olhos" (2026-12-16): one take per charact
     ('EP11-C09', 'Claudia', 29.18, 32.68, 'Boa noite, Marcão. Vou dormir. Sozinha.'),
     ('EP11-M08', 'Marcao', 27.34, None, 'Amor... e a prorrogação?'),
     ('EP11-C10', 'Claudia', 33.44, None, 'Vai pros pênaltis com o Paçoca.'),
+    ('EP11-P02b', 'Pacoca_P02b', 0.0, None, 'Quem desligou o despertador? Fui eu. Hoje a cama é minha!'),  # v2 ending (user pick, 36 credits)
     ('EP11-P02', 'Pacoca', 10.56, None, 'Vinte anos sem prorrogação nessa casa! Mas hoje a Cláudia deixou eu dormir na cama. Do lado dela! Eu? Eu fico acordadinho.'),
 ]
 texts = json.load(open('src/text_pacoca.json'))
