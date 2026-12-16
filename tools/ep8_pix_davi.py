@@ -6,7 +6,7 @@ Art: Davi poses 3 sit pleading, 4 sit phone, 5 sit slumped (MAHd43WYSdY) + heads
 Cláudia poses 7 sit typing phone, 8 sit lean right reading phone (MAHd49sjeqg).
 render: python3 tools/scene.py ep8_pix_davi "out/Foi o Pacoca Ep8 O Pix do Davi.mp4" """
 import subprocess
-from scene import fit
+from scene import Char, fit
 
 A = 'public/audio/pacoca/'; S = 'public/kit3/src/'; K = 'public/kit3/cards/'; X = 'public/audio/sfx/'
 
@@ -49,18 +49,18 @@ def scene():
     pac = P(0, 'neutral')
 
     # hook: Davi pleading, close
-    t = say(D(3, 'pleading'), 'EP8-D01', CU(D(3, 'pleading')), 0.0, trans=None, push=0.06)
+    t = say(D(3, 'pleading_l'), 'EP8-D01', CU(D(3, 'pleading_l')), 0.0, trans=None, push=0.06)
     # the interrogation (wide first so we see where everyone sits)
     t = say(C(0, 'suspicious'), 'EP8-C01', TWO, t, chars=[C(0, 'suspicious'), pac, D(3, 'look_left')])
-    t = say(D(3, 'innocent'), 'EP8-D02', CU(D(3, 'innocent')), t)
+    t = say(D(3, 'innocent_l'), 'EP8-D02', CU(D(3, 'innocent_l')), t)
     t = say(C(4, 'suspicious'), 'EP8-C02', CU(C(4, 'suspicious')), t)
     t = say(D(0, 'nervous'), 'EP8-D03', CU(D(0, 'nervous')), t, gap=0.25)
     t = say(C(4, 'unimpressed'), 'EP8-C03', CU(C(4, 'unimpressed')), t)
-    t = say(D(3, 'innocent'), 'EP8-D04', CU(D(3, 'innocent')), t)
+    t = say(D(3, 'innocent_l'), 'EP8-D04', CU(D(3, 'innocent_l')), t)
     t = say(C(4, 'suspicious'), 'EP8-C04', CU(C(4, 'suspicious')), t)
-    t = say(D(3, 'pleading'), 'EP8-D05', CU(D(3, 'pleading')), t)
+    t = say(D(3, 'pleading_l'), 'EP8-D05', CU(D(3, 'pleading_l')), t)
     t = say(C(0, 'shocked'), 'EP8-C05', CU(C(0, 'shocked'), 1.9), t, snap=(0.06 + 0.2, 1.12))
-    t = say(D(3, 'innocent'), 'EP8-D06', CU(D(3, 'innocent')), t)
+    t = say(D(3, 'innocent_l'), 'EP8-D06', CU(D(3, 'innocent_l')), t)
     t = say(C(7, 'unimpressed'), 'EP8-C06', CU(C(7, 'unimpressed'), 1.6), t, tail=0.1)
     # the Pix goes out (what she sends is seen)
     audio.append((X + 'sfx_sent.wav', t + 0.15, 0, None, 0.5))
@@ -76,7 +76,7 @@ def scene():
                       snap=(0.05, 1.1), chars=[C(8, 'angry')], talk=[(C(8, 'angry'), 'EP8-C07', a, 0, L['EP8-C07'])]))
     t = shots[-1]['t1']
     # blame: Davi points (relaxed) at Paçoca on the middle cushion
-    t = say(D(1, 'innocent'), 'EP8-D07', TWO, t, chars=[C(4, 'look_right'), P(0, 'unimpressed'), D(1, 'innocent')], tail=0.3)
+    t = say(D(1, 'innocent_l'), 'EP8-D07', TWO, t, chars=[C(4, 'look_right'), P(0, 'unimpressed'), D(1, 'innocent_l')], tail=0.3)
     # Paçoca's confessional, close (user: zoom in when he talks)
     a = t + 0.2; split = a + 2.7
     MED = head(P(0, 'neutral'), 0.78, dy=90, z=2.3); PCU = head(P(0, 'neutral'), 0.82, dy=20, z=3.0)
@@ -96,14 +96,18 @@ def scene():
     t = shots[-1]['t1']
     # button
     t = say(C(5, 'smug'), 'EP8-C08', CU(C(5, 'smug')), t, gap=0.3)
-    t = say(D(3, 'pleading'), 'EP8-D09', CU(D(3, 'pleading')), t)
+    t = say(D(3, 'pleading_l'), 'EP8-D09', CU(D(3, 'pleading_l')), t)
     t = say(C(7, 'smug'), 'EP8-C09', CU(C(7, 'smug'), 1.6), t)
     t = say(D(0, 'shocked'), 'EP8-D10', CU(D(0, 'shocked'), 1.9), t, snap=(0.06 + 0.4, 1.15), tail=0.25)
-    # Paçoca to the viewer, close: secret lean, then paws crossed, smug
-    a = t + 0.2; end = a + L['EP8-P02'] + 0.05
-    shots.append(dict(t0=t, t1=end, set=SOFA, cam=PCU, trans='dissolve', push=0.06,
+    # Paçoca to the viewer, close: secret lean; on "Hoje tem picanha!" he stands up in a bib with fork and knife and
+    # holds a sly smile (user 2026-12-16; Canva MAHd5BPkMfs, green, keyed by tools/key_static.py)
+    subprocess.run(['python3', 'tools/key_static.py', S + 'pacoca_bib.png', 'public/kit2/talk_pac3f8_bib_X.png'], check=True)
+    a = t + 0.2; pic = a + 7.35; end = a + L['EP8-P02']
+    shots.append(dict(t0=t, t1=pic, set=SOFA, cam=PCU, trans='dissolve', push=0.06,
                       chars=[P(5, 'smug')], talk=[line(P(5, 'smug'), 'EP8-P02', a)]))
-    shots.append(dict(t0=end, t1=end + 1.8, set=SOFA, cam=PCU, trans='dissolve', push=0.03, chars=[P(6, 'smug')]))
+    p0 = P(0, 'neutral'); bib = Char('pac', 8, 'bib', p0.x, p0.y + 40, p0.h * 1.55, shadow=(220, 24))
+    shots.append(dict(t0=pic, t1=end + 2.0, set=SOFA, cam=head(bib, 0.7, dy=120, z=1.9), trans=None, snap=(0.0, 1.06),
+                      push=0.04, chars=[bib]))
     t = shots[-1]['t1']
     audio.append(('public/audio/music/music_pacoca.wav', 0, 0, None, 0.14, f'aloop=loop=1:size={60 * 44100},atrim=0:{t:.2f}'))
     for sh in shots:

@@ -3,13 +3,14 @@
 Works on heads with white eyes + black pupils. Pupils are moved inside the eye (look left/right/up/down);
 a blink fills the eye with skin and draws a closed-lid line in the outline weight.
 usage: python3 tools/derive_eyes.py <sheet.png> <head index (reading order)> <out.png> <expr,expr,expr,expr>
-  expr: look_left look_right look_up look_down blink same
+  expr: look_left look_right look_up look_down blink same at_left at_right (at_*: level, from any start)
 Output: a 2x2 green sheet at the SAME scale as the source (no rescaling needed before stacking)."""
 import sys, cv2, numpy as np
 from scipy import ndimage as ndi
 
 src, idx, out, exprs = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4].split(',')
-LID = '--no-lid' not in sys.argv   # --no-lid: half-lidded eyes (Paçoca) already have the lid line to close on
+LID = '--no-lid' not in sys.argv
+HULL = '--hull' in sys.argv      # --hull: eye = convex hull of the white (pupil touching the lid)   # --no-lid: half-lidded eyes (Paçoca) already have the lid line to close on
 a = cv2.imread(src)
 green = (a[..., 1] > 180) & (a[..., 2] < 120) & (a[..., 0] < 120)
 k, lab, st, _ = cv2.connectedComponentsWithStats((~green).astype(np.uint8))
@@ -26,6 +27,10 @@ cands = [i + 1 for i in np.argsort(sizes)[::-1][:6] if sizes[i] > 400]
 eyes = []
 for i in cands:
     m = ndi.binary_fill_holes(wl == i)
+    if HULL:                                   # pupils touching the lid (up-looking faces) aren't holes: use the hull
+        yy, xx = np.nonzero(m); hm = np.zeros(m.shape, np.uint8)
+        cv2.fillConvexPoly(hm, cv2.convexHull(np.column_stack([xx, yy]).astype(np.int32)), 1)
+        m = ndi.binary_erosion(hm.astype(bool), iterations=1)
     ys, xs = np.nonzero(m)
     if ys.mean() < head.shape[0] * 0.75 and len(eyes) < 2:
         eyes.append(m)
@@ -63,6 +68,9 @@ def make(expr):
         dx = {'look_left': -0.26, 'look_right': 0.26}.get(expr, 0) * ew
         dy = {'look_up': -0.24, 'look_down': 0.24}.get(expr, 0) * eh
         py, px = np.nonzero(pupil); cols = o[py, px].copy()
+        if expr in ('at_left', 'at_right'):        # pupil to the eye's left/right middle, level (from an up-looking face)
+            dx = xs.mean() + (-0.22 if expr == 'at_left' else 0.22) * ew - px.mean()
+            dy = ys.mean() + 0.04 * eh - py.mean()
         o[ndi.binary_erosion(m, iterations=thick) | pupil & ~ndi.binary_erosion(~m, iterations=1)] = 255
         o[pupil & inner] = 255
         ny, nx = (py + dy).round().astype(int), (px + dx).round().astype(int)

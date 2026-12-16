@@ -2,7 +2,7 @@
 broadcaster names or logos; the betting app is the fictional "BetZão").
   pix_ep8.png  - Cláudia's bank app: Pix enviado, R$ 150,00 para Davi, message "livro da faculdade"
   bet_ep8.png  - Davi's lock screen: Pix recebido + BetZão "Aposta confirmada! Vasco vence por 3 x 0"
-  tv_ep8.png   - the TV: FIM DE JOGO, VASCO 0 x 4 BOTAFOGO
+  tv_ep8.png   - the TV: FIM DE JOGO, VASCO 0 x 3 BOTAFOGO (the bet, inverted: user)
 usage: python3 tools/cards_ep8.py"""
 import math, cairocffi as cairo, cv2, numpy as np
 
@@ -98,7 +98,7 @@ def tv():
     rrect(c, bx, by, bw, bh, 20); c.set_source_rgba(0.04, 0.04, 0.08, 0.92); c.fill()
     rrect(c, bx + bw / 2 - 160, by - 46, 320, 70, 14); c.set_source_rgb(0.85, 0.1, 0.1); c.fill()
     text(c, 'FIM DE JOGO', bx + bw / 2, by + 2, 40, (1, 1, 1), True, True)
-    for i, (team, goals) in enumerate([('VASCO', '0'), ('BOTAFOGO', '4')]):
+    for i, (team, goals) in enumerate([('VASCO', '0'), ('BOTAFOGO', '3')]):   # the bet (Vasco 3 x 0) inverted
         y = by + 120 + 120 * i
         text(c, team, bx + 50, y, 62, (1, 1, 1), True)
         text(c, goals, bx + bw - 90, y, 78, (1, 0.85, 0.2), True, True)
