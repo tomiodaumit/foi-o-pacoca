@@ -26,6 +26,10 @@ Canva IDs, per-episode notes), `claude/handoff-pacoca.md`, `claude/Formato do Ep
   personal line to the viewer in a personality pose. Whenever Paçoca talks, frame him CLOSE (user 2026-12-15: head-and-chest,
   cam z ≈ 2.3, gliding to ≈ 3.0 on the punch). Props only when the story calls for them (no popcorn by default).
   Never use Paçoca body pose 1 ("chest"): it has three front legs (user 2026-12-15). Count legs on every new pose.
+- **Whoever is talking is CENTRED in frame** (user 2026-12-16): every speaking shot is a close-up centred on the
+  speaker (cam x = their head x, z ≈ 2.8, head-and-chest); no talking in wide shots. Place characters so a centred z 2.8
+  close-up stays inside the 944-wide set (x between ~195 and ~750). A blame point = speaker close-up, then a silent
+  reaction shot of the accused with the finger entering frame and stopping short.
 - Seated characters' feet touch the floor; a pointing finger stops at the person accused; no overlapping characters.
 - Estimate ElevenLabs credits before generating; ask before deleting anything.
 
