@@ -231,6 +231,9 @@ def build(name):
         hx = np.nonzero((h[..., 3] > 128).any(0))[0]; hy_top = int(np.nonzero((h[..., 3] > 128).any(1))[0].min())
         meta[e] = dict(nose=[round(float(nx)), int(ntop), int(nbot), int(nw)], scale=round(float(sc), 3), chin=chin, headw=int(hx.max() - hx.min()), top=hy_top)
         if cf.get('head_thin'): h = thin_lines(h, cf['head_thin'])   # after the nose/chin are measured on the original lines
+        if cf.get('neck_clean'):   # the head's neck below the chin becomes one flat body-skin tone: no neck lines, no seam
+            hh = h.copy(); below = np.zeros(hh.shape[:2], bool); below[chin + cf['neck_clean']:] = True
+            m = below & (hh[..., 3] > 0); hh[m, :3] = cf['neck_tone']; h = hh
         row = []
         for v, m in zip(VIS, mouths):
             ms = resize(m, sc)

@@ -44,7 +44,7 @@ CHARS = {
     # Bia ADULT (22): bodies MAHdvTwXMBg (0 sitting with phone, 1 sitting pointing frame-left, 2 standing); black tee, pink headphones
     'bia2': dict(bodies='bia2_bodies_all.png', ref='bia_adult_ref.png', stand=2, n=6,  # + MAHdy97gmOg: 3 reading phone up, 4 typing, 5 hand on hip
                  thicken=1, shirt=lambda c: c.max(2) < 45),
-    'davi2': dict(bodies='davi2_bodies_all.png', ref='davi_adult_ref.png', stand=2, n=6,  # + MAHd43WYSdY x0.94: 3 sit pleading, 4 sit phone, 5 sit slumped
+    'davi2': dict(bodies='davi2_bodies_all.png', ref='davi_adult_ref.png', stand=2, n=6, neck_match=4,  # + MAHd43WYSdY x0.94: 3 sit pleading, 4 sit phone, 5 sit slumped
                   thicken=1, strict_key=True, crew=True, crew_trim=14, head_dy=52,
                   shirt=lambda c: (c[..., 0] < 60) & (c[..., 1] > 50) & (c[..., 1] < 120) & (c[..., 2] < 80) & (c[..., 1] - c[..., 0] > 35)),
     'marcao': dict(bodies='marcao_bodies.png', ref='marcao_ref.png', stand=2, strict_key=True, thicken=1, crew=True,
@@ -160,7 +160,7 @@ def setup(name):
             soft = ndi.binary_dilation(neck, iterations=4) & ((b[..., 3] < 200) | skin(b[..., :3])) & band
             collar[neck | ring | backd | soft, 3] = 0
         clean.append((b, s, collar, t))
-    return dict(k=k, ref_head_w=ref_head_w, head_to_shirt=(rs - rt), bodies=clean, head_front=cf.get('head_front'),
+    return dict(k=k, ref_head_w=ref_head_w, neck_match=cf.get('neck_match'), head_to_shirt=(rs - rt), bodies=clean, head_front=cf.get('head_front'),
                 head_dy=cf.get('head_dy', 0), pose_fix=cf.get('pose_fix', {}), fit=cf.get('fit', 'width'), ref_chin=cf.get('ref_chin'), ref_top=rt, ref_shirt=rs)
 
 
@@ -176,6 +176,15 @@ def frame(name, st, meta, pi, e, v):
     hs = resize(h, sc)
     hb = np.nonzero((hs[..., 3] > 128).any(1))[0].max(); hs[hb - round(9 * sc):, :, 3] = 0   # drop the neck stub's bottom outline
     hm = hs[..., 3] > 128; hx = np.nonzero(hm.any(0))[0]; htop = np.nonzero(hm.any(1))[0].min()
+    if st.get('neck_match') is not None:
+        # below the chin the head's neck becomes one flat colour sampled from THIS body's own neck skin (no neck lines,
+        # no seam between head skin and body skin; user 2026-12-16 on Davi)
+        nb = b[max(0, t):s + 4, :, :3]; na = b[max(0, t):s + 4, :, 3] > 200
+        skin = na & (nb[..., 0] > 180) & (nb[..., 0] - nb[..., 2] > 40) & (nb[..., 1] > 120)
+        if skin.sum() > 30:
+            tone = np.median(nb[skin], 0)
+            cut = round((meta[e]['chin'] + st['neck_match']) * sc)
+            m = hs[cut:, :, 3] > 0; hs[cut:, :, :3][m] = tone
     # head centre over the collar centre
     bm = b[..., 3] > 128; row = np.nonzero(bm[s + 3])[0]; cx = (row.min() + row.max()) / 2 if len(row) else b.shape[1] / 2
     H = b.shape[0] + PAD; W = b.shape[1] + 200
