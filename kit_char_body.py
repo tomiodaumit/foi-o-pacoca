@@ -16,7 +16,7 @@ EXPR = ['neutral', 'happy', 'scared', 'suspicious', 'sad', 'determined', 'angry'
 VIS = 'ABCDEFGHX'
 CHARS = {
     # bodies Canva MAHdq3n_z-w: 0 sit, 1 point, 2 hands on hips, 3 shrug; ref MAHdqs0KIgk
-    'mae': dict(bodies='mae_bodies_all.png', ref='mae_ref.png', stand=2, n=13, pose_fix={8: (-36, 6), 9: (0, -38), 10: (0, -34), 11: (0, -34), 12: (-30, -34)},  # dress poses: the V neckline starts at the shoulders, so the head goes up a neck-length  # + MAHd6i9p1uw x0.97 (Ep. 11 red dress v2 with neck, skin matched to the face): 9 sit, 10 hands on hips, 11 arms crossed, 12 wave;  # + MAHd49sjeqg x0.727: 7 sit typing phone, 8 sit lean right reading phone;  # v3 (user 2026-12-16: skin tone): Canva MAHd4pRqkr4 (0 sit, 1 point, 2 hands on hips, 3 shrug) + MAHd4o6YtKk x0.77 (4 sit arms crossed, 5 sit hand on chest, 6 stand karaoke), thin lines, skin drawn to match the thin-line heads
+    'mae': dict(bodies='mae_bodies_all.png', ref='mae_ref.png', stand=2, n=13, pose_fix={8: (-36, 6)}, neck_seat={9: 8, 10: 8, 11: 8, 12: 8},  # dress poses have a drawn neck: head cut at the chin, seated on it  # + MAHd6i9p1uw x0.97 (Ep. 11 red dress v2 with neck, skin matched to the face): 9 sit, 10 hands on hips, 11 arms crossed, 12 wave;  # + MAHd49sjeqg x0.727: 7 sit typing phone, 8 sit lean right reading phone;  # v3 (user 2026-12-16: skin tone): Canva MAHd4pRqkr4 (0 sit, 1 point, 2 hands on hips, 3 shrug) + MAHd4o6YtKk x0.77 (4 sit arms crossed, 5 sit hand on chest, 6 stand karaoke), thin lines, skin drawn to match the thin-line heads
                  shirt=lambda c: ((c[..., 0] > 220) & (c[..., 1] > 150) & (c[..., 1] < 200) & (c[..., 2] < 120)) | ((c[..., 0] > 150) & (c[..., 1] < 70) & (c[..., 2] < 70))),  # + the red dress (Ep. 11)
     'mae2': dict(bodies='mae_bodies2.png', ref='mae_ref.png', stand=2, n=3,   # Canva MAHd1GVIKQs: 0 sit arms crossed, 1 sit hand on chest, 2 stand karaoke
                  shirt=lambda c: (c[..., 0] > 220) & (c[..., 1] > 150) & (c[..., 1] < 200) & (c[..., 2] < 120)),
@@ -44,11 +44,11 @@ CHARS = {
     # Bia ADULT (22): bodies MAHdvTwXMBg (0 sitting with phone, 1 sitting pointing frame-left, 2 standing); black tee, pink headphones
     'bia2': dict(bodies='bia2_bodies_all.png', ref='bia_adult_ref.png', stand=2, n=8, shirt_fix={6: (151, 95), 7: (83, 31)}, pose_fix={6: (0, -50), 7: (0, -50)}, collar_band={6: 260, 7: 260},  # black phones read as the black shirt  # + MAHd5szWsyI x0.99: 6 sit phone torch up, 7 sit dead phone out;  # + MAHdy97gmOg: 3 reading phone up, 4 typing, 5 hand on hip
                  thicken=1, shirt=lambda c: c.max(2) < 45),
-    'davi2': dict(bodies='davi2_bodies_all.png', ref='davi_adult_ref.png', stand=2, n=7,  # + MAHd5kOF5jQ x0.94: 6 sit tense fists (its boxers pose is a still: tools/still_davi_boxers.py); jaw_cut=16, head_front=80,  # v3 (user 2026-12-16: neck/collar mismatch): all 6 poses redrawn to fit his heads: MAHd5Zl_o-I (0 sit, 1 point, 2 stand) + MAHd5UVe95I x0.951 (3 pleading, 4 phone, 5 slumped)
+    'davi2': dict(bodies='davi2_bodies_all.png', ref='davi_adult_ref.png', stand=2, n=7, jaw_cut=16, head_front=80,  # + MAHd5kOF5jQ x0.94: 6 sit tense fists (its boxers pose is a still: tools/still_davi_boxers.py);  # v3 (user 2026-12-16: neck/collar mismatch): all 6 poses redrawn to fit his heads: MAHd5Zl_o-I (0 sit, 1 point, 2 stand) + MAHd5UVe95I x0.951 (3 pleading, 4 phone, 5 slumped)
                   # + MAHd43WYSdY x0.94: 3 sit pleading, 4 sit phone, 5 sit slumped
                   thicken=1, strict_key=True, crew=True, crew_trim=14, head_dy=52,
                   shirt=lambda c: (c[..., 0] < 60) & (c[..., 1] > 50) & (c[..., 1] < 120) & (c[..., 2] < 80) & (c[..., 1] - c[..., 0] > 35)),
-    'marcao': dict(bodies='marcao_bodies_all.png', ref='marcao_ref.png', stand=2, n=6, strict_key=True, thicken=1, crew=True, pose_fix={4: (0, -22), 5: (0, -22)}, collar_band={4: 30, 5: 30},  # Ep. 11 v3: new poses have a taller neck stub; only the collar ring in front of the jaw  # + MAHd6hBgaFg x0.94 (Ep. 11 v2, collar-matched, centred neck): 4 sit jolt awake arms up, 5 sit holding remote; asleep = whole drawing marcao_sleep.png (MAHd6gA1F_k)
+    'marcao': dict(bodies='marcao_bodies_all.png', ref='marcao_ref.png', stand=2, n=6, strict_key=True, thicken=1, crew=True, neck_seat={4: 8, 5: 8},  # Ep. 11 redraws have a drawn neck: head cut at the chin, seated on it  # + MAHd6hBgaFg x0.94 (Ep. 11 v2, collar-matched, centred neck): 4 sit jolt awake arms up, 5 sit holding remote; asleep = whole drawing marcao_sleep.png (MAHd6gA1F_k)
                    shirt=lambda c: (c[..., 0] < 70) & (c[..., 1] > 60) & (c[..., 1] < 130) & (c[..., 2] < 90) & (c[..., 1] - c[..., 0] > 35)),
 }
 PAD = 460
@@ -163,7 +163,7 @@ def setup(name):
             soft = ndi.binary_dilation(neck, iterations=4) & ((b[..., 3] < 200) | skin(b[..., :3])) & band
             collar[neck | ring | backd | soft, 3] = 0
         clean.append((b, s, collar, t))
-    return dict(k=k, ref_head_w=ref_head_w, neck_match=cf.get('neck_match'), jaw_cut=cf.get('jaw_cut'), neck_poses=cf.get('neck_poses'), head_to_shirt=(rs - rt), bodies=clean, head_front=cf.get('head_front'),
+    return dict(k=k, ref_head_w=ref_head_w, neck_match=cf.get('neck_match'), jaw_cut=cf.get('jaw_cut'), neck_seat=cf.get('neck_seat', {}), neck_poses=cf.get('neck_poses'), head_to_shirt=(rs - rt), bodies=clean, head_front=cf.get('head_front'),
                 head_dy=cf.get('head_dy', 0), pose_fix=cf.get('pose_fix', {}), fit=cf.get('fit', 'width'), ref_chin=cf.get('ref_chin'), ref_top=rt, ref_shirt=rs)
 
 
@@ -191,8 +191,31 @@ def frame(name, st, meta, pi, e, v):
             tone = np.median(nb[skin], 0)
             cut = round((meta[e]['chin'] + st['neck_match']) * sc)
             m = hs[cut:, :, 3] > 0; hs[cut:, :, :3][m] = tone
+    seat = st.get('neck_seat', {}).get(pi)
+    if seat is not None:
+        # body drawn with its own neck (Ep. 11 redraws, user 2026-12-16 "their necks are off"): the neck is REPLACED by a
+        # clean one drawn here (skin from this body, outlined straight sides as wide as the head's own neck, from just
+        # under the chin to behind the neckline/collar); the head is cut just below its chin
+        hm0 = hs[..., 3] > 128; cy = round(meta[e]['chin'] * sc); hrows = np.nonzero(hm0.any(1))[0]
+        head_w = np.ptp(np.nonzero(hm0.any(0))[0])
+        # does the head drawing end in its own neck (Marcão) or at the jaw (Cláudia)?
+        hb = hrows.max(); probe = np.nonzero(hm0[hb - round(8 * sc)])[0]
+        if len(probe) > 4 and np.ptp(probe) < 0.6 * head_w:
+            cr = hb - round(3 * sc)                       # keep the head's neck; the new neck continues it
+        else:
+            cr = cy + round(5 * sc)                       # cut just below the jaw
+        nrow = np.nonzero(hm0[cr - 2])[0]
+        neck_w = (nrow.max() - nrow.min() + 1) if len(nrow) > 4 else 0.36 * head_w
+        ncx_h = (nrow.min() + nrow.max()) / 2 if len(nrow) > 4 else None
+        hmid = int(np.nonzero(hm0.any(0))[0].mean())
+        mid = hs[cy - round(30 * sc):cy - round(12 * sc), hmid - 8:hmid + 8]
+        mm = (mid[..., 3] > 200) & (mid[..., :3].max(2) > 150)
+        head_tone = np.median(mid[..., :3][mm], 0) if mm.sum() > 10 else None
+        hs[cr:, :, 3] = 0
     # head centre over the collar centre
     bm = b[..., 3] > 128; row = np.nonzero(bm[s + 3])[0]; cx = (row.min() + row.max()) / 2 if len(row) else b.shape[1] / 2
+    if seat is not None:
+        nr = np.nonzero(bm[t + 14])[0]; cx = (nr.min() + nr.max()) / 2
     H = b.shape[0] + PAD; W = b.shape[1] + 200
     f = np.zeros((H, W, 4), np.float32)
     hx_c = (hx.min() + hx.max()) / 2
@@ -203,10 +226,58 @@ def frame(name, st, meta, pi, e, v):
         hy = round(chin_y - meta[e]['chin'] * sc) + st.get('head_dy', 0)
     else:
         hy = round(PAD + s - st['k'] * st['head_to_shirt'] - htop) + st.get('head_dy', 0)   # head_dy: per-character nudge (Dirce: chin just above the pearls)
+    if seat is not None:
+        hy = round(PAD + t + seat - (meta[e]['chin'] + 2) * sc)
     fx, fy = st.get('pose_fix', {}).get(pi, (0, 0))      # manual nudge where a raised prop fooled the neck finder
     cx += fx; hy += fy
+    if seat is not None:
+        f[:] = 0
+        bb = b.copy(); bmask = bb[..., 3] > 128
+        # the body's own drawn neck: from its top down to the NECKLINE (first row where the neck's centre stops being
+        # skin: collar, necklace or dress); each row's skin span (+ outline) around the centre is cleared
+        srow = np.nonzero(bmask[min(s + 6, bb.shape[0] - 1)])[0]; ncx = (srow.min() + srow.max()) / 2   # shirt centre
+        trow = np.nonzero(bmask[t + 10])[0]
+        if len(trow):                                    # the body's top is the neck itself (Cláudia): centre on it
+            tcx = int((trow.min() + trow.max()) / 2); px = bb[t + 10, tcx, :3]
+            if bb[t + 10, tcx, 3] > 128 and px.max() > 150 and px[0] > px[2] + 30 and np.ptp(trow) < 0.5 * np.ptp(srow):
+                ncx = tcx
+        x = int(ncx); ys_ = s - 4
+        while ys_ > 0 and not (bmask[ys_, x] and bb[ys_, x, :3].max() > 150): ys_ -= 1                   # a skin row of the neck
+        tone_b = bb[ys_, x, :3].copy()
+        skinish = lambda px: np.abs(px - tone_b).sum() < 70
+        nl_row = s
+        while nl_row < bb.shape[0] - 1 and bmask[nl_row, x] and skinish(bb[nl_row, x, :3]): nl_row += 1
+        # the neck's own skin run on that row (+ outlines): only this column band is cleared above the shirt
+        l = x; r = x
+        while l > 0 and bmask[ys_, l - 1] and (skinish(bb[ys_, l - 1, :3]) or bb[ys_, l - 1, :3].max() < 70): l -= 1
+        while r < bb.shape[1] - 1 and bmask[ys_, r + 1] and (skinish(bb[ys_, r + 1, :3]) or bb[ys_, r + 1, :3].max() < 70): r += 1
+        bb[:s, max(0, l - 8):r + 9, 3] = 0
+        wide = [l, r]
+        for y in range(0, nl_row):
+            x = int(ncx)
+            if not bmask[y, x]: continue
+            l = x; r = x
+            while l > 0 and bmask[y, l - 1] and (skinish(bb[y, l - 1, :3]) or bb[y, l - 1, :3].max() < 70): l -= 1
+            while r < bb.shape[1] - 1 and bmask[y, r + 1] and (skinish(bb[y, r + 1, :3]) or bb[y, r + 1, :3].max() < 70): r += 1
+            bb[y, max(0, l - 3):r + 4, 3] = 0
+            wide = [min(wide[0], l), max(wide[1], r)]
+        # leftover specks of the old neck/wedge beside the collar
+        zz = bb[:nl_row + 8, max(0, wide[0] - 12):wide[1] + 13]
+        sk = (np.abs(zz[..., :3] - tone_b).sum(2) < 70) & (zz[..., 3] > 0)
+        zz[..., 3][sk] = 0
+        cx += ncx - cx
+        tone = head_tone if head_tone is not None else tone_b
+        # the clean neck: from under the chin to 14 px below the neckline (hidden behind the body there)
+        ny0 = hy + cr - 3; ny1 = PAD + nl_row + 14
+        hxn = (100 + cx - hx_c + ncx_h) if ncx_h is not None else 100 + cx
+        nl = round(hxn - neck_w / 2); nr = round(hxn + neck_w / 2)
+        f[ny0:ny1, nl:nr, :3] = tone; f[ny0:ny1, nl:nr, 3] = 255
+        lw = max(2, round(2.2 * sc))
+        f[ny0:ny1, nl:nl + lw, :3] = 25; f[ny0:ny1, nr - lw:nr, :3] = 25
+        over(f, bb, 100, PAD)
     over(f, hs, round(100 + cx - hx_c), hy)
-    over(f, collar, 100, PAD)
+    if seat is None:
+        over(f, collar, 100, PAD)
     hf = st.get('head_front')
     if hf is not None:
         # above the body's top + hf px (e.g. the top of Dirce's necklace) the head is always in front: re-draw it there
