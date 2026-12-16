@@ -6,7 +6,8 @@ Voices: flow bswOHO27qgYfaIvXfNPq, cut by tools/split_takes_ep11.py. Close-ups: 
 Ending: Paçoca hugging Cláudia's pillow (Canva MAHd6E_ni24, keyed by tools/key_static.py).
 render: python3 tools/scene.py ep11_descansando "out/Foi o Pacoca Ep11 So Descansando os Olhos.mp4" """
 import subprocess
-from scene import Char, fit
+from scene import Char, fit, img
+import numpy as np
 
 A = 'public/audio/pacoca/'; S = 'public/kit3/src/'; K = 'public/kit3/cards/'; X = 'public/audio/sfx/'
 
@@ -17,18 +18,30 @@ def dur(key):
 
 
 def scene():
-    subprocess.run(['python3', 'tools/key_static.py', S + 'pacoca_pillow.png', 'public/kit2/talk_pac3f9_pillow_X.png'], check=True)
     SOFA = S + 'set_sofa.png'
-    # sofa: Cláudia left, Paçoca on the middle cushion, Marcão right; seated feet on the floor (y 1500)
-    C = lambda pose, e, **k: fit('mae', pose, e, 195, 1500, 880, 0, shadow=(220, 20), blink='blink', **k)
-    CS = lambda pose, e: fit('mae', pose, e, 170, 1640, 880, 0, shadow=(240, 24), blink='blink')      # standing in front, clear of Paçoca
-    M = lambda pose, e: fit('marcao', pose, e, 790, 1500, 860, 0, shadow=(250, 22), blink='blink')
-    P = lambda pose, e: fit('pac', pose, e, 478, 1203, 350, 0, shadow=(240, 26), blink='blink')
+    # v2 (user 2026-12-16): whoever talks is CENTRED in frame (close-up, z 2.8), so everyone sits where a centred
+    # close-up fits inside the 944-wide set: Cláudia x 200, Paçoca 478, Marcão 750; seated feet on the floor (y 1500)
+    C = lambda pose, e: fit('mae', pose, e, 218, 1500, 880, 0, shadow=(220, 20), blink='blink')
+    CS = lambda pose, e: fit('mae', pose, e, 222, 1640, 880, 0, shadow=(240, 24), blink='blink')      # standing in front
+    M = lambda pose, e: fit('marcao', pose, e, 760, 1500, 800, 0, shadow=(250, 22), blink='blink')    # 4 jolt, 5 remote
+    P = lambda pose, e: fit('pac', pose, e, 470, 1203, 350, 0, shadow=(240, 26), blink='blink')
+    # Marcão asleep: whole drawing MAHd6gA1F_k (2 mouth frames); its spread arms make it wide, so it is sized to fit
+    # between Cláudia's right edge and the set's edge
+    _s = Char('marcao', 9, 'sleep', 0, 1500, 100); _w = (_s.bb[2] - _s.bb[0]) / (_s.bb[3] - _s.bb[1])
+    SLEEP = Char('marcao', 9, 'sleep', 650, 1500, 540 / _w, shadow=(250, 22))
 
     def head(c, f=0.86, dx=0, dy=0, z=2.0):          # camera kept inside the 944-wide set
         x, y = c.head_world(f); m = 540 / z; return (min(max(x + dx, m), 944 - m), y + dy, z)
 
-    keys = ['EP11-C%02d' % i for i in range(1, 11)] + ['EP11-M%02d' % i for i in range(1, 9)] + ['EP11-P01', 'EP11-P02', 'EP11-SNORE']
+    def hx(ch):                                       # world x of the HEAD (centre of the top 30% of the figure)
+        a = img(ch.path('X'))[..., 3] > 128; x0, y0, x1, y1 = ch.bb; sc = ch.h / (y1 - y0)
+        xs = np.nonzero(a[y0:y0 + int(0.3 * (y1 - y0))].any(0))[0]
+        return ch.x + ((xs.min() + xs.max()) / 2 - (x0 + x1) / 2) * sc
+
+    def edge(ch, side):                               # world x of a figure's left / right edge
+        x0, y0, x1, y1 = ch.bb; sc = ch.h / (y1 - y0); return ch.x + ((x0 if side < 0 else x1) - (x0 + x1) / 2) * sc
+
+    keys = ['EP11-C%02d' % i for i in range(1, 11)] + ['EP11-M%02d' % i for i in range(1, 9)] + ['EP11-P01', 'EP11-P02b', 'EP11-SNORE']
     L = {k: dur(k) for k in keys}
     shots, audio = [], []
 
@@ -36,10 +49,14 @@ def scene():
         audio.append((A + key + '.wav', at, 0, None, 1.0))
         return (ch, key, at, 0.0, L[key])
 
-    def say(ch, key, cam, t, chars=None, gap=0.06, tail=0.06, **kw):
-        a = t + gap
-        shots.append(dict(t0=t, t1=a + L[key] + tail, set=kw.pop('set', SOFA), cam=cam, trans=kw.pop('trans', 'dissolve'),
-                          chars=chars or [ch], talk=[line(ch, key, a)], **kw))
+    def say(ch, key, t, gap=0.06, tail=0.06, z=2.5, **kw):
+        """a speaking shot: close-up CENTRED on the speaker"""
+        a = t + gap; y = ch.head_world(0.80)[1]; x = hx(ch); m = 540 / z
+        if not m <= x <= 944 - m:
+            dx = min(max(x, m), 944 - m) - x
+            ch = Char(ch.c, ch.pose, ch.expr, ch.x + dx, ch.y, ch.h, shadow=ch.shadow, blink=ch.blink); x += dx
+        shots.append(dict(t0=t, t1=a + L[key] + tail, set=SOFA, cam=(x, y + 55, z), trans=kw.pop('trans', 'dissolve'),
+                          chars=[ch], talk=[line(ch, key, a)], **kw))
         return shots[-1]['t1']
 
     def card(path, t, d, trans='dissolve'):
@@ -47,75 +64,80 @@ def scene():
         return t + d
 
     def snore(at, n=1, vol=0.8):
-        for i in range(n): audio.append((A + 'EP11-SNORE.wav', at + i * (L['EP11-SNORE'] + 0.35), 0, None, vol))
+        out = []
+        for i in range(n):
+            s0 = at + i * (L['EP11-SNORE'] + 0.35)
+            audio.append((A + 'EP11-SNORE.wav', s0, 0, None, vol)); out.append((SLEEP, 'EP11-SNORE', s0, 0, L['EP11-SNORE']))
+        return out
 
-    CU = lambda c, z=1.8: head(c, 0.80, dy=95, z=z)
     TWO = (480, 1130, 1.0)
     pac = P(0, 'neutral')
 
-    # hook: Cláudia dressed up, standing in front of the sofa; Marcão glued to the final
-    t = say(CS(10, 'suspicious'), 'EP11-C01', (470, 1120, 1.0), 0.0, trans=None, push=0.06,
-            chars=[pac, M(6, 'neutral'), CS(10, 'suspicious')])
-    t = say(M(6, 'neutral'), 'EP11-M01', CU(M(6, 'neutral')), t)
+    # establishing (silent): Cláudia dressed up in front of the sofa, Marcão glued to the TV
+    shots.append(dict(t0=0, t1=1.3, set=SOFA, cam=TWO, trans=None, push=0.05, chars=[pac, M(0, 'neutral'), CS(10, 'suspicious')]))
+    t = say(CS(10, 'suspicious'), 'EP11-C01', 1.3, trans='dissolve')
+    t = say(M(5, 'neutral'), 'EP11-M01', t)
     t = card('tv_ep11_live.png', t, 1.0)
-    t = say(CS(11, 'angry'), 'EP11-C02', CU(CS(11, 'angry')), t, snap=(0.06 + 1.9, 1.1))
-    t = say(M(6, 'look_left'), 'EP11-M02', CU(M(6, 'look_left')), t, gap=0.2)
-    t = say(CS(10, 'neutral'), 'EP11-C03', CU(CS(10, 'neutral')), t)
-    t = say(M(6, 'determined'), 'EP11-M03', CU(M(6, 'determined')), t)
-    # she sits down next to him
-    t = say(C(9, 'suspicious'), 'EP11-C04', TWO, t, chars=[C(9, 'suspicious'), pac, M(6, 'look_left')])
-    t = say(M(6, 'smug'), 'EP11-M04', CU(M(6, 'smug')), t)
-    t = say(C(9, 'smug'), 'EP11-C05', CU(C(9, 'smug')), t, tail=0.3)
-    # 90 minutes later: the clock, then Marcão asleep, remote on his belly, snoring
+    t = say(CS(11, 'angry'), 'EP11-C02', t, snap=(0.06 + 1.9, 1.1))
+    t = say(M(5, 'look_left'), 'EP11-M02', t, gap=0.2)
+    t = say(CS(10, 'neutral'), 'EP11-C03', t)
+    t = say(M(5, 'determined'), 'EP11-M03', t)
+    # she sits down next to him (silent wide), then the promise
+    shots.append(dict(t0=t, t1=t + 0.9, set=SOFA, cam=TWO, trans='dissolve', chars=[C(9, 'suspicious'), pac, M(0, 'look_left')]))
+    t += 0.9
+    t = say(C(9, 'suspicious'), 'EP11-C04', t)
+    t = say(M(5, 'smug'), 'EP11-M04', t)
+    t = say(C(9, 'smug'), 'EP11-C05', t, tail=0.3)
+    # 90 minutes later: the clock, then Marcão asleep (whole drawing), snoring, remote on his belly
     audio.append((X + 'sfx_whistle.wav', t + 0.2, 0, None, 0.35))
     t = card('clock_ep11.png', t, 1.5)
-    snore(t + 0.2, 2)
     shots.append(dict(t0=t, t1=t + 3.4, set=SOFA, cam=TWO, trans='dissolve', push=0.05,
-                      chars=[C(9, 'unimpressed'), P(0, 'unimpressed'), M(4, 'blink')],
-                      talk=[(M(4, 'blink'), 'EP11-SNORE', t + 0.2, 0, L['EP11-SNORE']),
-                            (M(4, 'blink'), 'EP11-SNORE', t + 0.55 + L['EP11-SNORE'], 0, L['EP11-SNORE'])]))
+                      chars=[C(9, 'unimpressed'), SLEEP], talk=snore(t + 0.2, 2)))
     t += 3.4
-    t = say(C(9, 'angry'), 'EP11-C06', CU(C(9, 'angry')), t, snap=(0.06 + 1.1, 1.12))
-    t = say(M(5, 'shocked'), 'EP11-M05', CU(M(5, 'shocked'), 1.7), t, trans=None, snap=(0.05, 1.08))
-    # "Acabou faz uma hora, seu [bip]. Foi três a dois.": cut to the full-time score on "Foi três a dois"
-    a = t + 0.06; tv = a + 1.95
-    shots.append(dict(t0=t, t1=tv, set=SOFA, cam=CU(C(9, 'angry')), trans='dissolve', chars=[C(9, 'angry')],
-                      talk=[line(C(9, 'angry'), 'EP11-C07', a)]))
-    shots.append(dict(t0=tv, t1=a + L['EP11-C07'] + 0.1, card=K + 'tv_ep11_end.png', trans=None))
+    # the snore, close and centred on him
+    shots.append(dict(t0=t, t1=t + L['EP11-SNORE'] + 0.5, set=SOFA, cam=(hx(SLEEP), SLEEP.y - SLEEP.h * 0.68, 2.3),
+                      trans='dissolve', push=0.04, chars=[SLEEP], talk=snore(t + 0.15, 1, 0.9)))
     t = shots[-1]['t1']
-    t = say(M(6, 'scared'), 'EP11-M06', CU(M(6, 'scared')), t)
-    t = say(C(9, 'suspicious'), 'EP11-C08', CU(C(9, 'suspicious')), t)
-    # blame: Marcão stands and points at Paçoca on the middle cushion; the finger stops short of him
-    Mp = fit('marcao', 1, 'shocked', 905, 1640, 860, 0, shadow=(250, 24), blink='blink')
-    Pp = fit('pac', 0, 'unimpressed', 400, 1203, 350, 0, shadow=(240, 26), blink='blink')
-    t = say(Mp, 'EP11-M07', TWO, t, chars=[C(9, 'unimpressed'), Pp, Mp], tail=0.3)
-    # Paçoca's confessional, close (rule: frame him close whenever he talks)
+    t = say(C(9, 'angry'), 'EP11-C06', t, snap=(0.06 + 1.1, 1.12))
+    t = say(M(4, 'shocked'), 'EP11-M05', t, trans=None, snap=(0.05, 1.08), z=2.4)
+    # "Acabou faz uma hora, seu [bip]. Foi três a dois.": cut to the full-time score on "Foi três a dois"
+    t = say(C(9, 'angry'), 'EP11-C07', t)
+    tv = shots[-1]['talk'][0][2] + 1.95; end = shots[-1]['t1']; shots[-1]['t1'] = tv
+    shots.append(dict(t0=tv, t1=end + 0.05, card=K + 'tv_ep11_end.png', trans=None))
+    t = shots[-1]['t1']
+    t = say(M(5, 'scared'), 'EP11-M06', t)
+    t = say(C(9, 'suspicious'), 'EP11-C08', t)
+    # blame: Marcão stands and points, centred on him; then Paçoca's silent reaction with the finger entering frame
+    Mp = fit('marcao', 1, 'shocked', 690, 1640, 860, 0, shadow=(250, 24), blink='blink')
+    t = say(Mp, 'EP11-M07', t, z=2.3)
+    Pr = P(0, 'unimpressed'); gapx = -15
+    Mf = fit('marcao', 1, 'shocked', 690, 1640, 860, 0, shadow=(250, 24))
+    Mf = Char('marcao', 1, 'shocked', Mf.x + (edge(Pr, +1) + gapx - edge(Mf, -1)), Mf.y, Mf.h, shadow=(250, 24))
+    shots.append(dict(t0=t, t1=t + 1.1, set=SOFA, cam=(hx(Pr) + 70, Pr.y - Pr.h * 0.55, 1.9), trans=None, push=0.04,
+                      chars=[Pr, Mf]))
+    t += 1.1
+    # Paçoca's confessional, centred close
     a = t + 0.2; split = a + 3.6
-    MED = head(P(0, 'neutral'), 0.78, dy=90, z=2.3); PCU = head(P(0, 'neutral'), 0.82, dy=20, z=3.0)
+    p5 = P(5, 'smug'); MED = (hx(p5), pac.y - pac.h * 0.62, 2.3); PCU = (hx(p5), pac.y - pac.h * 0.70, 3.0)
     shots.append(dict(t0=t, t1=split, set=SOFA, cam=MED, trans='dissolve', push=0.05, chars=[P(5, 'unimpressed')],
                       talk=[line(P(5, 'unimpressed'), 'EP11-P01', a)]))
     shots.append(dict(t0=split, t1=a + L['EP11-P01'] + 0.3, set=SOFA, cam=PCU, trans='glide', glide_from=MED, push=0.04,
                       chars=[P(6, 'smug')], talk=[(P(6, 'smug'), 'EP11-P01', a, 0, L['EP11-P01'])]))
     t = shots[-1]['t1']
-    # button: Cláudia goes to bed alone; Marcão is already drifting off
-    t = say(CS(12, 'unimpressed'), 'EP11-C09', CU(CS(12, 'unimpressed')), t)
-    t = say(M(4, 'unimpressed'), 'EP11-M08', CU(M(4, 'unimpressed')), t, gap=0.2)
-    # her last line from the hallway (off screen), over him falling asleep again; then he snores
-    a = t + 0.15
-    audio.append((A + 'EP11-C10.wav', a, 0, None, 0.85))
-    snore(a + L['EP11-C10'] + 0.2, 1, 0.7)
-    shots.append(dict(t0=t, t1=a + L['EP11-C10'] + 1.2, set=SOFA, cam=(610, 1140, 1.35), trans='dissolve', push=0.05,
-                      chars=[fit('pac', 0, 'look_left', 425, 1203, 350, 0, shadow=(240, 26), blink='blink'), M(4, 'blink')],
-                      talk=[(M(4, 'blink'), 'EP11-SNORE', a + L['EP11-C10'] + 0.2, 0, L['EP11-SNORE'])]))
+    # Cláudia goes to bed alone; Marcão nods off again
+    t = say(CS(12, 'unimpressed'), 'EP11-C09', t)
+    t = say(M(5, 'unimpressed'), 'EP11-M08', t, gap=0.2)
+    t = say(CS(10, 'smug'), 'EP11-C10', t)
+    shots.append(dict(t0=t, t1=t + L['EP11-SNORE'] + 0.5, set=SOFA, cam=(hx(SLEEP), SLEEP.y - SLEEP.h * 0.68, 2.3),
+                      trans='dissolve', push=0.04, chars=[SLEEP], talk=snore(t + 0.15, 1, 0.8)))
     t = shots[-1]['t1']
-    # Paçoca to the viewer, close: secret lean; on "Eu?" cut to him hugging Cláudia's pillow, sly smile, held 2 s
-    a = t + 0.2; eu = a + 6.1; end = a + L['EP11-P02']
-    shots.append(dict(t0=t, t1=eu, set=SOFA, cam=PCU, trans='dissolve', push=0.06,
-                      chars=[P(5, 'smug')], talk=[line(P(5, 'smug'), 'EP11-P02', a)]))
-    p0 = P(0, 'neutral'); pillow = Char('pac', 9, 'pillow', p0.x, p0.y + 40, p0.h * 1.55, shadow=(220, 24))
-    snore(end + 0.3, 1, 0.45)
-    shots.append(dict(t0=eu, t1=end + 2.0, set=SOFA, cam=head(pillow, 0.7, dy=120, z=1.9), trans=None, snap=(0.0, 1.06),
-                      push=0.04, chars=[pillow]))
+    # Paçoca to the viewer, centred close: "Quem desligou o despertador?" ... on "Fui eu." cut to him in Marcão's
+    # place in the bed (Canva MAHd6mfgtRY), held 2 s after the line; Marcão snores faintly from the living room
+    a = t + 0.2; fui = a + 2.28; end = a + L['EP11-P02b']
+    shots.append(dict(t0=t, t1=fui, set=SOFA, cam=PCU, trans='dissolve', push=0.06,
+                      chars=[P(5, 'smug')], talk=[line(P(5, 'smug'), 'EP11-P02b', a)]))
+    snore(end + 0.4, 1, 0.3)
+    shots.append(dict(t0=fui, t1=end + 2.0, card=K + 'bed_ep11.png', trans=None))
     t = shots[-1]['t1']
     audio.append(('public/audio/music/music_pacoca.wav', 0, 0, None, 0.12, f'aloop=loop=1:size={60 * 44100},atrim=0:{t:.2f}'))
     for sh in shots:
