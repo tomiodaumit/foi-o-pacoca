@@ -20,6 +20,7 @@ def dur(key):
 def scene():
     subprocess.run(['python3', 'tools/key_static.py', S + 'pacoca_pastel.png', 'public/kit2/talk_pac3f9_pastel_X.png'], check=True)
     subprocess.run(['python3', 'tools/still_davi_boxers.py', 'smug'], check=True, capture_output=True)
+    subprocess.run(['python3', 'tools/briefs_davi.py'], check=True, capture_output=True)   # briefs, not boxers (user 2026-12-16)
     SOFA, KIT = S + 'set_sofa.png', S + 'set_kitchen.png'
     # sofa: Bia left, Paçoca on the middle cushion, Davi right; feet on the floor (y 1500)
     B = lambda e: fit('bia2', 0, e, 200, 1500, 900, 0, shadow=(220, 20), blink='blink')
@@ -103,15 +104,16 @@ def scene():
     t = say(B('shocked'), 'EP5-B07', CU(B('shocked')), t, dark=NIGHT, tail=0.2)
     t = say(D(5, 'pleading_l'), 'EP5-D10', CU(D(5, 'pleading_l')), t, dark=DARK, trans=None, gap=0.3)
     t = say(B('smug'), 'EP5-B08', CU(B('smug')), t, dark=DARK, tail=0.25)
-    # the power comes back (fans spin up, the room lights): Paçoca to the viewer, close, then the pastel
-    audio.append((X + 'sfx_fanhum.wav', t, 0, None, 0.3, 'afade=t=in:st=0:d=0.6'))
-    a = t + 0.45; pas = a + 5.5; end = a + L['EP5-P02']
+    # still no power (user 2026-12-16: "turn the lights off" in the last two scenes): Paçoca to the viewer, close, in
+    # the dark, lit only by a soft pool of moonlight from the window; then the pastel, also in the dark
+    MOON = dict(level=0.13, light=(pac.x, pac.y - pac.h * 0.6), r=105, bright=0.55, core=False)
+    a = t + 0.3; pas = a + 5.5; end = a + L['EP5-P02']
     PCU = head(P(0, 'neutral'), 0.82, dy=20, z=3.0)
     shots.append(dict(t0=t, t1=pas, set=SOFA, cam=PCU, trans='glide', glide_from=MED, push=0.05,
-                      chars=[P(5, 'smug')], talk=[line(P(5, 'smug'), 'EP5-P02', a)]))
+                      chars=[P(5, 'smug')], talk=[line(P(5, 'smug'), 'EP5-P02', a)], dark=MOON))
     p0 = P(0, 'neutral'); pastel = Char('pac', 9, 'pastel', p0.x, p0.y + 40, p0.h * 1.55, shadow=(220, 24))
     shots.append(dict(t0=pas, t1=end + 2.0, set=SOFA, cam=head(pastel, 0.7, dy=120, z=1.9), trans=None, snap=(0.0, 1.06),
-                      push=0.04, chars=[pastel]))
+                      push=0.04, chars=[pastel], dark=dict(MOON, light=(pastel.x, pastel.y - pastel.h * 0.55), r=150)))
     t = shots[-1]['t1']
     audio.append(('public/audio/music/music_pacoca.wav', 0, 0, None, 0.12, f'aloop=loop=1:size={60 * 44100},atrim=0:{t:.2f}'))
     for sh in shots:
