@@ -15,7 +15,7 @@ EXPR = ['neutral', 'happy', 'scared', 'suspicious', 'sad', 'determined', 'angry'
 VIS = 'ABCDEFGHX'
 CHARS = {
     # heads: Canva MAHdq0ulK8k, mouths: MAHdq9RlLDE (no lips), reference MAHdqs0KIgk
-    'mae': dict(heads='mae_heads_all.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3, thicken=1,   # heads = Canva MAHd1zNtyhY: her ORIGINAL 12 heads redrawn with thin lines (user 2026-12-15), x1.031
+    'mae': dict(heads='mae_heads_all.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3, thicken=1, skin_sat=105,   # skin_sat: same tone as her original body (user: face and arms not the same tone); heads = Canva MAHd1zNtyhY: her ORIGINAL 12 heads redrawn with thin lines (user 2026-12-15), x1.031
                 expr=EXPR + ['blink', 'look_right', 'look_left', 'look_down'], rows=5),   # + derived from her neutral (mae_heads3d.png);
                 # Canva heads 2 MAHd1O_EaSI not used: different skin/eyes/no nose (use scared / happy / suspicious instead)
     'mae2': dict(heads='mae2_heads_all.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3, thicken=0, nose_min=20,   # her new nose is a tiny circle
@@ -149,6 +149,22 @@ def thicken_lines(h, px):
     out = h.copy(); out[g, :3] = (20, 14, 12); return out
 
 
+def match_skin(h, target_s):
+    """recolour skin-tone pixels (orange hue, mid saturation, bright) so their median saturation is target_s;
+    shading is kept (saturation scaled), shirt/scrunchie/hair/nose are outside the mask"""
+    import cv2
+    a = h[..., 3] > 0
+    rgb = np.ascontiguousarray(h[..., :3].clip(0, 255).astype(np.uint8))
+    hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV).astype(float)
+    m = a & (hsv[..., 0] >= 5) & (hsv[..., 0] <= 20) & (hsv[..., 1] > 30) & (hsv[..., 1] < 175) & (hsv[..., 2] > 170)
+    if m.sum() < 50: return h
+    k = target_s / np.median(hsv[..., 1][m])
+    hsv[..., 1][m] = (hsv[..., 1][m] * k).clip(0, 255)
+    out = h.copy()
+    out[..., :3][m] = cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2RGB)[m]
+    return out
+
+
 def thin_lines(h, px):
     """make a head's black outlines thinner (by ~px on each side) without losing thin lines: only near-neutral
     black counts as line (not dark-brown hair); a line keeps its core (distance > px) plus a 1-px skeleton, so
@@ -188,6 +204,7 @@ def build(name):
         hc[..., :3] = rgb
         heads.append(hc); ex.append(cf['caramel'] + '_caramel')
     if cf.get('head_thicken'): heads = [thicken_lines(h, cf['head_thicken']) for h in heads]
+    if cf.get('skin_sat'): heads = [match_skin(h, cf['skin_sat']) for h in heads]
     mouths = [mouth_ink(c, cf['patch_erode']) for c in parts(key(S + cf['mouths']), 9, rows=3)]
     for v, m in zip(VIS, mouths):
         Image.fromarray(m.clip(0, 255).astype(np.uint8)).save(f'{K3}{name}_mouth_{v}.png')

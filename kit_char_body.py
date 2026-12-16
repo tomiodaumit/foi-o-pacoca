@@ -16,7 +16,7 @@ EXPR = ['neutral', 'happy', 'scared', 'suspicious', 'sad', 'determined', 'angry'
 VIS = 'ABCDEFGHX'
 CHARS = {
     # bodies Canva MAHdq3n_z-w: 0 sit, 1 point, 2 hands on hips, 3 shrug; ref MAHdqs0KIgk
-    'mae': dict(bodies='mae_bodies_all.png', ref='mae_ref.png', stand=2, n=7, pose_fix={6: (27, 12)}, body_thin=(2, [0, 1, 2, 3]),  # + MAHd1GVIKQs (x0.81): 4 sit arms crossed, 5 sit hand on chest, 6 stand karaoke mic + beer
+    'mae': dict(bodies='mae_bodies_all.png', ref='mae_ref.png', stand=2, n=7, pose_fix={6: (27, 12)}, body_thin=(2, [0, 1, 2, 3]), skin_sat=(105, [4, 5, 6]),  # + MAHd1GVIKQs (x0.81): 4 sit arms crossed, 5 sit hand on chest, 6 stand karaoke mic + beer
                  shirt=lambda c: (c[..., 0] > 220) & (c[..., 1] > 150) & (c[..., 1] < 200) & (c[..., 2] < 120)),
     'mae2': dict(bodies='mae_bodies2.png', ref='mae_ref.png', stand=2, n=3,   # Canva MAHd1GVIKQs: 0 sit arms crossed, 1 sit hand on chest, 2 stand karaoke
                  shirt=lambda c: (c[..., 0] > 220) & (c[..., 1] > 150) & (c[..., 1] < 200) & (c[..., 2] < 120)),
@@ -85,6 +85,10 @@ def setup(name):
     if cf.get('thicken'):
         from kit_char import thicken_lines
         bodies = [thicken_lines(b, cf['thicken']) for b in bodies]
+    if cf.get('skin_sat'):                     # (target saturation, [pose indices]): match skin tone across sheets
+        from kit_char import match_skin
+        tgt, which = cf['skin_sat']
+        bodies = [match_skin(b, tgt) if i in which else b for i, b in enumerate(bodies)]
     if cf.get('body_thin'):                    # (px, [pose indices]): thin heavy outlines to match newer art
         from kit_char import thin_lines
         px, which = cf['body_thin']
