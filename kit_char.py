@@ -54,7 +54,8 @@ CHARS = {
     'davi2': dict(heads='davi2_heads_all.png',  # MAHdvCLqT2c + MAHdy7-enCg + MAHd4yJzv0M (x0.546) stacked
                   mouths='mae_mouths.png', mouth_w=1.8, mouth_dy=1.3, patch_erode=3,
                   thicken=1, head_thicken=1, expr=['innocent', 'suspicious', 'shocked', 'smug', 'blink', 'look_left', 'calm', 'nervous', 'pleading', 'devastated', 'pleading_l', 'innocent_l'], rows=6),   # _l: pupils moved level-left to look at Cláudia (derive_eyes at_left --hull)
-    'marcao': dict(heads='marcao_heads.png', mouths='marcao_mouths.png', mouth_w=1.9, mouth_dy=0.45, patch_erode=16,
+    'marcao': dict(heads='marcao_heads_all.png', expr=EXPR + ['blink', 'look_left', 'look_right', 'look_down'], rows=5,  # + derived from his neutral (marcao_heads3d.png, Ep. 11)
+                    mouths='marcao_mouths.png', mouth_w=1.9, mouth_dy=0.45, patch_erode=16,
                    thicken=1, head_thicken=1, mustache=True),
 }
 
