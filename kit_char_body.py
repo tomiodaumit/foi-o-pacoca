@@ -16,7 +16,7 @@ EXPR = ['neutral', 'happy', 'scared', 'suspicious', 'sad', 'determined', 'angry'
 VIS = 'ABCDEFGHX'
 CHARS = {
     # bodies Canva MAHdq3n_z-w: 0 sit, 1 point, 2 hands on hips, 3 shrug; ref MAHdqs0KIgk
-    'mae': dict(bodies='mae_bodies_all.png', ref='mae_ref.png', stand=2, n=13, pose_fix={8: (-36, 6)}, neck_seat={9: 8, 10: 8, 11: 8, 12: 8},  # dress poses have a drawn neck: head cut at the chin, seated on it  # + MAHd6i9p1uw x0.97 (Ep. 11 red dress v2 with neck, skin matched to the face): 9 sit, 10 hands on hips, 11 arms crossed, 12 wave;  # + MAHd49sjeqg x0.727: 7 sit typing phone, 8 sit lean right reading phone;  # v3 (user 2026-12-16: skin tone): Canva MAHd4pRqkr4 (0 sit, 1 point, 2 hands on hips, 3 shrug) + MAHd4o6YtKk x0.77 (4 sit arms crossed, 5 sit hand on chest, 6 stand karaoke), thin lines, skin drawn to match the thin-line heads
+    'mae': dict(bodies='mae_bodies_all.png', ref='mae_ref.png', stand=2, n=13, pose_fix={8: (-36, 6)}, neck_seat={9: 8, 10: 8, 11: 8, 12: 8},  # px of neck between the head's bottom and the dress neckline  # + MAHd6i9p1uw x0.97 (Ep. 11 red dress v2 with neck, skin matched to the face): 9 sit, 10 hands on hips, 11 arms crossed, 12 wave;  # + MAHd49sjeqg x0.727: 7 sit typing phone, 8 sit lean right reading phone;  # v3 (user 2026-12-16: skin tone): Canva MAHd4pRqkr4 (0 sit, 1 point, 2 hands on hips, 3 shrug) + MAHd4o6YtKk x0.77 (4 sit arms crossed, 5 sit hand on chest, 6 stand karaoke), thin lines, skin drawn to match the thin-line heads
                  shirt=lambda c: ((c[..., 0] > 220) & (c[..., 1] > 150) & (c[..., 1] < 200) & (c[..., 2] < 120)) | ((c[..., 0] > 150) & (c[..., 1] < 70) & (c[..., 2] < 70))),  # + the red dress (Ep. 11)
     'mae2': dict(bodies='mae_bodies2.png', ref='mae_ref.png', stand=2, n=3,   # Canva MAHd1GVIKQs: 0 sit arms crossed, 1 sit hand on chest, 2 stand karaoke
                  shirt=lambda c: (c[..., 0] > 220) & (c[..., 1] > 150) & (c[..., 1] < 200) & (c[..., 2] < 120)),
@@ -48,7 +48,7 @@ CHARS = {
                   # + MAHd43WYSdY x0.94: 3 sit pleading, 4 sit phone, 5 sit slumped
                   thicken=1, strict_key=True, crew=True, crew_trim=14, head_dy=52,
                   shirt=lambda c: (c[..., 0] < 60) & (c[..., 1] > 50) & (c[..., 1] < 120) & (c[..., 2] < 80) & (c[..., 1] - c[..., 0] > 35)),
-    'marcao': dict(bodies='marcao_bodies_all.png', ref='marcao_ref.png', stand=2, n=6, strict_key=True, thicken=1, crew=True, neck_seat={4: 8, 5: 8},  # Ep. 11 redraws have a drawn neck: head cut at the chin, seated on it  # + MAHd6hBgaFg x0.94 (Ep. 11 v2, collar-matched, centred neck): 4 sit jolt awake arms up, 5 sit holding remote; asleep = whole drawing marcao_sleep.png (MAHd6gA1F_k)
+    'marcao': dict(bodies='marcao_bodies_all.png', ref='marcao_ref.png', stand=2, n=6, strict_key=True, thicken=1, crew=True, neck_seat={4: 0, 5: 0},  # his head already ends in its own short neck: seat it right on the collar  # + MAHd6hBgaFg x0.94 (Ep. 11 v2, collar-matched, centred neck): 4 sit jolt awake arms up, 5 sit holding remote; asleep = whole drawing marcao_sleep.png (MAHd6gA1F_k)
                    shirt=lambda c: (c[..., 0] < 70) & (c[..., 1] > 60) & (c[..., 1] < 130) & (c[..., 2] < 90) & (c[..., 1] - c[..., 0] > 35)),
 }
 PAD = 460
@@ -227,7 +227,7 @@ def frame(name, st, meta, pi, e, v):
     else:
         hy = round(PAD + s - st['k'] * st['head_to_shirt'] - htop) + st.get('head_dy', 0)   # head_dy: per-character nudge (Dirce: chin just above the pearls)
     if seat is not None:
-        hy = round(PAD + t + seat - (meta[e]['chin'] + 2) * sc)
+        hy = 0                                          # set once the neckline row is known (below)
     fx, fy = st.get('pose_fix', {}).get(pi, (0, 0))      # manual nudge where a raised prop fooled the neck finder
     cx += fx; hy += fy
     if seat is not None:
@@ -267,6 +267,8 @@ def frame(name, st, meta, pi, e, v):
         zz[..., 3][sk] = 0
         cx += ncx - cx
         tone = head_tone if head_tone is not None else tone_b
+        # head: its bottom (cut row) sits `seat` px above the neckline -> a short neck, like the original poses
+        hy = round(PAD + nl_row - seat - cr) + fy
         # the clean neck: from under the chin to 14 px below the neckline (hidden behind the body there)
         ny0 = hy + cr - 3; ny1 = PAD + nl_row + 14
         hxn = (100 + cx - hx_c + ncx_h) if ncx_h is not None else 100 + cx
