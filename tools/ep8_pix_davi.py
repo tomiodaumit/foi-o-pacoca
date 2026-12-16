@@ -76,7 +76,9 @@ def scene():
                       snap=(0.05, 1.1), chars=[C(8, 'angry')], talk=[(C(8, 'angry'), 'EP8-C07', a, 0, L['EP8-C07'])]))
     t = shots[-1]['t1']
     # blame: Davi points (relaxed) at Paçoca on the middle cushion
-    t = say(D(1, 'innocent_l'), 'EP8-D07', TWO, t, chars=[C(4, 'look_right'), P(0, 'unimpressed'), D(1, 'innocent_l')], tail=0.3)
+    Dp = fit('davi2', 1, 'innocent_l', 830, 1500, 840, 0, shadow=(240, 20), blink='blink')   # longer arm on the redrawn pose:
+    Pp = fit('pac', 0, 'unimpressed', 445, 1203, 350, 0, shadow=(240, 26), blink='blink')    # finger stops short of Paçoca
+    t = say(Dp, 'EP8-D07', TWO, t, chars=[C(4, 'look_right'), Pp, Dp], tail=0.3)
     # Paçoca's confessional, close (user: zoom in when he talks)
     a = t + 0.2; split = a + 2.7
     MED = head(P(0, 'neutral'), 0.78, dy=90, z=2.3); PCU = head(P(0, 'neutral'), 0.82, dy=20, z=3.0)
