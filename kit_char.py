@@ -15,7 +15,7 @@ EXPR = ['neutral', 'happy', 'scared', 'suspicious', 'sad', 'determined', 'angry'
 VIS = 'ABCDEFGHX'
 CHARS = {
     # heads: Canva MAHdq0ulK8k, mouths: MAHdq9RlLDE (no lips), reference MAHdqs0KIgk
-    'mae': dict(heads='mae_heads_all.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3, thicken=1, skin_sat=105,   # skin_sat: same tone as her original body (user: face and arms not the same tone); heads = Canva MAHd1zNtyhY: her ORIGINAL 12 heads redrawn with thin lines (user 2026-12-15), x1.031
+    'mae': dict(heads='mae_heads_all.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3, thicken=1,   # heads = Canva MAHd1zNtyhY: her ORIGINAL 12 heads redrawn with thin lines (user 2026-12-15), x1.031
                 expr=EXPR + ['blink', 'look_right', 'look_left', 'look_down'], rows=5),   # + derived from her neutral (mae_heads3d.png);
                 # Canva heads 2 MAHd1O_EaSI not used: different skin/eyes/no nose (use scared / happy / suspicious instead)
     'mae2': dict(heads='mae2_heads_all.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3, thicken=0, nose_min=20,   # her new nose is a tiny circle
