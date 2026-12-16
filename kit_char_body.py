@@ -42,9 +42,9 @@ CHARS = {
                  shirt=lambda c: (c[..., 0] < 60) & (c[..., 1] > 50) & (c[..., 1] < 120) & (c[..., 2] < 80) & (c[..., 1] - c[..., 0] > 35)),
     # Davi ADULT: bodies MAHdwufYWoo (0 sitting hands on knees, 1 sitting relaxed lazy point frame-left (bent elbow; was a stiff straight arm in MAHdvAFjYfE), 2 standing); dark-green jersey
     # Bia ADULT (22): bodies MAHdvTwXMBg (0 sitting with phone, 1 sitting pointing frame-left, 2 standing); black tee, pink headphones
-    'bia2': dict(bodies='bia2_bodies_all.png', ref='bia_adult_ref.png', stand=2, n=6,  # + MAHdy97gmOg: 3 reading phone up, 4 typing, 5 hand on hip
+    'bia2': dict(bodies='bia2_bodies_all.png', ref='bia_adult_ref.png', stand=2, n=8, shirt_fix={6: (151, 95), 7: (83, 31)}, pose_fix={6: (0, -50), 7: (0, -50)}, collar_band={6: 260, 7: 260},  # black phones read as the black shirt  # + MAHd5szWsyI x0.99: 6 sit phone torch up, 7 sit dead phone out;  # + MAHdy97gmOg: 3 reading phone up, 4 typing, 5 hand on hip
                  thicken=1, shirt=lambda c: c.max(2) < 45),
-    'davi2': dict(bodies='davi2_bodies_all.png', ref='davi_adult_ref.png', stand=2, n=6, jaw_cut=16, head_front=80,  # v3 (user 2026-12-16: neck/collar mismatch): all 6 poses redrawn to fit his heads: MAHd5Zl_o-I (0 sit, 1 point, 2 stand) + MAHd5UVe95I x0.951 (3 pleading, 4 phone, 5 slumped)
+    'davi2': dict(bodies='davi2_bodies_all.png', ref='davi_adult_ref.png', stand=2, n=7,  # + MAHd5kOF5jQ x0.94: 6 sit tense fists (its boxers pose is a still: tools/still_davi_boxers.py); jaw_cut=16, head_front=80,  # v3 (user 2026-12-16: neck/collar mismatch): all 6 poses redrawn to fit his heads: MAHd5Zl_o-I (0 sit, 1 point, 2 stand) + MAHd5UVe95I x0.951 (3 pleading, 4 phone, 5 slumped)
                   # + MAHd43WYSdY x0.94: 3 sit pleading, 4 sit phone, 5 sit slumped
                   thicken=1, strict_key=True, crew=True, crew_trim=14, head_dy=52,
                   shirt=lambda c: (c[..., 0] < 60) & (c[..., 1] > 50) & (c[..., 1] < 120) & (c[..., 2] < 80) & (c[..., 1] - c[..., 0] > 35)),
@@ -102,8 +102,10 @@ def setup(name):
     lo = h0[int(h0.shape[0] * 0.6):]; sk0 = skin(lo[..., :3]) | ((lo[..., 0] > 150) & (lo[..., 0] - lo[..., 2] > 40) & (lo[..., 3] > 250))
     st_skin = np.median(lo[sk0][:, :3], 0)
     clean = []
-    for b in bodies:
+    for pi_, b in enumerate(bodies):
         b = b.copy(); s, t, _ = shirt_top(b, cf['shirt'], run=cf.get('shirt_run', 0))
+        if pi_ in cf.get('shirt_fix', {}):      # (shirt top s, neck top t) where a prop the shirt's colour fooled shirt_top
+            s, t = cf['shirt_fix'][pi_]
         rowx = np.nonzero(b[s + 3, :, 3] > 128)[0]
         if len(rowx):
             ccx = (rowx.min() + rowx.max()) / 2; w8 = int(0.12 * b.shape[1])
@@ -125,7 +127,7 @@ def setup(name):
         ring = ndi.binary_dilation(neck, iterations=8) & (dark | greyish); ring[s + 4:] = False
         # layers: base = whole body (its neck skin fills the collar V); collar = the top band of the body
         # WITHOUT its neck and the neck's outline, drawn again over the head
-        collar = b.copy(); band = np.zeros(b.shape[:2], bool); band[:s + 60] = True
+        collar = b.copy(); band = np.zeros(b.shape[:2], bool); band[:s + cf.get('collar_band', {}).get(pi_, 60)] = True   # collar_band: arms held up in front of long hair
         # back of the collar (the opening seen from the front): regions enclosed by outline whose top is at the
         # very top of the body. Base layer: paint the opening with the character's skin (reads as the neck going
         # down into the shirt). Collar layer = the WHOLE body except the opening and its outline, drawn over the head.

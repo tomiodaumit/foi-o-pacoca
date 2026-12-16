@@ -138,6 +138,20 @@ def render_shot(shot, t_global, set_img):
         if len(ov) > 2 and t >= ov[2]: u *= max(0, 1 - (t - ov[2]) / 0.2)
         o[..., 3] = (o[..., 3] * u).astype(np.uint8)
         draw(out, o, np.array([[1, 0, 0], [0, 1, 0]], np.float32))
+    dk = shot.get('dark')                   # blackout: dict(level, light=(world x, y) | None, r=world radius)
+    if dk:                                  # dim cool room; a torch is a tight warm pool with a small glow at the phone
+        lvl = dk.get('level', 0.22); f = out.astype(np.float32)
+        res = f * np.array([lvl * 1.15, lvl * 0.98, lvl * 0.82], np.float32)
+        if dk.get('light') is not None:
+            lx, ly = dk['light']; px = C[0, 0] * lx + C[0, 2]; py = C[1, 1] * ly + C[1, 2]; r = dk.get('r', 170) * C[0, 0]
+            yy, xx = np.ogrid[:OH, :OW]
+            d2 = ((xx - px) ** 2 + (yy - py) ** 2) / max(r, 1) ** 2
+            m = (np.exp(-d2 * 2.2) * dk.get('bright', 0.9))[..., None].astype(np.float32)
+            warm = f * np.array([0.88, 0.97, 1.05], np.float32)
+            res = res * (1 - m) + warm * m
+            g = np.exp(-d2 * 60)[..., None].astype(np.float32) * (120 if dk.get('core', True) else 0)   # the torch itself
+            res += g * np.array([0.85, 0.97, 1.0], np.float32)
+        out = np.clip(res, 0, 255).astype(np.uint8)
     return out
 
 
