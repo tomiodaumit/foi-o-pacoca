@@ -16,7 +16,7 @@ EXPR = ['neutral', 'happy', 'scared', 'suspicious', 'sad', 'determined', 'angry'
 VIS = 'ABCDEFGHX'
 CHARS = {
     # bodies Canva MAHdq3n_z-w: 0 sit, 1 point, 2 hands on hips, 3 shrug; ref MAHdqs0KIgk
-    'mae': dict(bodies='mae_bodies_all.png', ref='mae_ref.png', stand=2, n=7,  # v3 (user 2026-12-16: skin tone): Canva MAHd4pRqkr4 (0 sit, 1 point, 2 hands on hips, 3 shrug) + MAHd4o6YtKk x0.77 (4 sit arms crossed, 5 sit hand on chest, 6 stand karaoke), thin lines, skin drawn to match the thin-line heads
+    'mae': dict(bodies='mae_bodies_all.png', ref='mae_ref.png', stand=2, n=9,  # + MAHd49sjeqg x0.727: 7 sit typing phone, 8 sit lean right reading phone;  # v3 (user 2026-12-16: skin tone): Canva MAHd4pRqkr4 (0 sit, 1 point, 2 hands on hips, 3 shrug) + MAHd4o6YtKk x0.77 (4 sit arms crossed, 5 sit hand on chest, 6 stand karaoke), thin lines, skin drawn to match the thin-line heads
                  shirt=lambda c: (c[..., 0] > 220) & (c[..., 1] > 150) & (c[..., 1] < 200) & (c[..., 2] < 120)),
     'mae2': dict(bodies='mae_bodies2.png', ref='mae_ref.png', stand=2, n=3,   # Canva MAHd1GVIKQs: 0 sit arms crossed, 1 sit hand on chest, 2 stand karaoke
                  shirt=lambda c: (c[..., 0] > 220) & (c[..., 1] > 150) & (c[..., 1] < 200) & (c[..., 2] < 120)),
@@ -44,7 +44,8 @@ CHARS = {
     # Bia ADULT (22): bodies MAHdvTwXMBg (0 sitting with phone, 1 sitting pointing frame-left, 2 standing); black tee, pink headphones
     'bia2': dict(bodies='bia2_bodies_all.png', ref='bia_adult_ref.png', stand=2, n=6,  # + MAHdy97gmOg: 3 reading phone up, 4 typing, 5 hand on hip
                  thicken=1, shirt=lambda c: c.max(2) < 45),
-    'davi2': dict(bodies='davi2_bodies.png', ref='davi_adult_ref.png', stand=2, n=3, thicken=1, strict_key=True, crew=True, crew_trim=14, head_dy=52,
+    'davi2': dict(bodies='davi2_bodies_all.png', ref='davi_adult_ref.png', stand=2, n=6,  # + MAHd43WYSdY x0.94: 3 sit pleading, 4 sit phone, 5 sit slumped
+                  thicken=1, strict_key=True, crew=True, crew_trim=14, head_dy=52,
                   shirt=lambda c: (c[..., 0] < 60) & (c[..., 1] > 50) & (c[..., 1] < 120) & (c[..., 2] < 80) & (c[..., 1] - c[..., 0] > 35)),
     'marcao': dict(bodies='marcao_bodies.png', ref='marcao_ref.png', stand=2, strict_key=True, thicken=1, crew=True,
                    shirt=lambda c: (c[..., 0] < 70) & (c[..., 1] > 60) & (c[..., 1] < 130) & (c[..., 2] < 90) & (c[..., 1] - c[..., 0] > 35)),

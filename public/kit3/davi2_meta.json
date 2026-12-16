@@ -94,5 +94,29 @@
   "chin": 346,
   "headw": 337,
   "top": 4
+ },
+ "pleading": {
+  "nose": [
+   173,
+   213,
+   243,
+   41
+  ],
+  "scale": 0.432,
+  "chin": 335,
+  "headw": 340,
+  "top": 4
+ },
+ "devastated": {
+  "nose": [
+   173,
+   215,
+   245,
+   39
+  ],
+  "scale": 0.411,
+  "chin": 335,
+  "headw": 341,
+  "top": 4
  }
 }
