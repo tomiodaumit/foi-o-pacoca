@@ -81,8 +81,8 @@ def scene():
     BCU = lambda e: head(B(2, e), 0.86, dx=60, dy=110, z=1.9)        # Bia close-up (waist up)
     TWO = (480, 1130, 1.0)
 
-    # 1 hook: kitchen, Bia at the open fridge; snap on "strogonoff"
-    t = say(b_fridge, 'EP1M-B01', (470, 820, 1.35), 0.0, set=KIT, trans=None, snap=(0.06 + 1.45, 1.15), push=0.06, tail=0.15)
+    # 1 hook: kitchen, Bia at the open fridge; slow zoom in (no snap)
+    t = say(b_fridge, 'EP1M-B01', (470, 820, 1.35), 0.0, set=KIT, trans=None, push=0.16, tail=0.15)   # v9 (user: "the camera jumps in on Bia"): slow push, no snap
     # 2 sofa two-shot: "Que strogonoff?" (he plays dumb, eyes up; she glares at him, hand on hip)
     t = say(D('innocent'), 'EP1M-V01', TWO, t, chars=[pac_lie, D('innocent'), B(5, 'look_right')])
     t = say(B(5, 'annoyed'), 'EP1M-B02', BCU('annoyed'), t, chars=[B(5, 'annoyed')])
