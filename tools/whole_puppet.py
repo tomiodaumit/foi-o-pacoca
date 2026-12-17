@@ -38,7 +38,7 @@ def head_box(f):
     hair_row = top + int(0.06 * H); xs = np.nonzero(a[hair_row])[0]
     runs = np.split(xs, np.nonzero(np.diff(xs) > 2)[0] + 1); run = max(runs, key=len); cx = int(run.mean())
     w = int(0.30 * H) if H > 0 else 100
-    return max(0, top - 4), min(f.shape[0], top + int(cf.get('head_frac', 0.42) * H)), max(0, cx - w), min(f.shape[1], cx + w)
+    return max(0, top - 4), min(f.shape[0], top + int(float(opt.get('--head-frac', cf.get('head_frac', 0.42))) * H)), max(0, cx - w), min(f.shape[1], cx + w)
 
 
 for i, (lab, f) in enumerate(zip(labels, figs)):
@@ -64,8 +64,18 @@ for i, (lab, f) in enumerate(zip(labels, figs)):
         nx = (sx0 + sx1) / 2; nw = (sx1 - sx0) * 0.36; ntop, nbot = sy0 - 20, sy0
         sc = mouth_w * nw / lineA; cy = sy0 + dy * (sy1 - sy0); must = None; chin = sy1 + 4
     else:
-      y0, y1, x0, x1 = head_box(f); h = f[y0:y1, x0:x1]
-      nx, ntop, nbot, nw = KC.nose(h, cf.get('nose_pick', 'centre'), cf.get('nose_min', 60), cf.get('nose_close', 0))
+      y0, y1, x0, x1 = head_box(f)
+      # --nose<i>=x,top,bottom,width (sheet-figure coords) gives a nose by hand: an open profile nose, or a chain loop
+      # that the finder takes for the nose (Davi, Ep. 9); otherwise a turned head's nose may sit off the hair's centre,
+      # so the box slides until the nose is found
+      for sh in ([] if f'--nose{i}' in opt else [0, 20, -20, 40, -40, 60, -60]) + ['manual']:
+          if sh == 'manual':
+              nx, ntop, nbot, nw = [int(v) for v in opt[f'--nose{i}'].split(',')]; nx -= x0; h = f[y0:y1, x0:x1]; break
+          a0, a1 = max(0, x0 + sh), min(f.shape[1], x1 + sh); h = f[y0:y1, a0:a1]
+          try:
+              nx, ntop, nbot, nw = KC.nose(h, opt.get('--nose-pick', cf.get('nose_pick', 'centre')), int(opt.get('--nose-min', cf.get('nose_min', 60))), cf.get('nose_close', 0)); x0, x1 = a0, a1; break
+          except AssertionError:
+              if sh == -60 and f'--nose{i}' not in opt: raise
       sc = mouth_w * nw / lineA; cy = nbot + dy * (nbot - ntop); must = None
       if cf.get('mustache'):
           must, mb = KC.mustache(h, nbot, nx); cy = mb + dy * (nbot - ntop)
