@@ -21,9 +21,24 @@ def scene():
     SOFA = S + 'set_sofa.png'
     # v2 (user 2026-12-16): whoever talks is CENTRED in frame (close-up, z 2.8), so everyone sits where a centred
     # close-up fits inside the 944-wide set: Cláudia x 200, Paçoca 478, Marcão 750; seated feet on the floor (y 1500)
-    C = lambda pose, e: fit('mae', pose, e, 218, 1500, 880, 0, shadow=(220, 20), blink='blink')
-    CS = lambda pose, e: fit('mae', pose, e, 222, 1640, 880, 0, shadow=(240, 24), blink='blink')      # standing in front
-    M = lambda pose, e: fit('marcao', pose, e, 760, 1500, 800, 0, shadow=(250, 22), blink='blink')    # 4 jolt, 5 remote
+    # v7 (user 2026-12-16: "create Marcão's head attached to his shirt in Canva and just move his mouth, same for
+    # Cláudia"): Marcão and Cláudia are WHOLE drawings (tools/whole_puppet.py; Canva MAHd7-PtV-k, MAHd7zBeVyE,
+    # MAHd7wzWn7o, MAHd7ygPsCQ), only the mouth moves. The old puppet calls map to the nearest drawing, same height.
+    HM = fit('marcao', 5, 'neutral', 760, 1500, 800, 0).h; HC = fit('mae', 9, 'neutral', 218, 1500, 880, 0).h
+    HCS = fit('mae', 10, 'neutral', 222, 1640, 880, 0).h
+    WM = {'neutral': (0, 'neutral'), 'look_left': (1, 'look_left'), 'smug': (2, 'smug'), 'scared': (3, 'worried'),
+          'determined': (3, 'worried'), 'unimpressed': (6, 'sleepy'), 'shocked': (4, 'shocked')}
+    WC = {'suspicious': (0, 'suspicious'), 'smug': (1, 'smug'), 'angry': (2, 'angry'), 'unimpressed': (3, 'unimpressed')}
+    WS = {(10, 'suspicious'): (4, 'suspicious'), (11, 'angry'): (5, 'angry'), (10, 'neutral'): (6, 'neutral'),
+          (12, 'unimpressed'): (7, 'unimpressed'), (10, 'smug'): (4, 'suspicious')}
+    def C(pose, e):
+        i, e2 = WC.get(e, (0, 'suspicious')); return Char('maew', i, e2, 218, 1500, HC, shadow=(220, 20))
+    def CS(pose, e):
+        i, e2 = WS.get((pose, e), (4, 'suspicious')); return Char('maew', i, e2, 222, 1640, HCS, shadow=(240, 24))
+    def M(pose, e):
+        i, e2 = WM.get(e, (0, 'neutral'))
+        if pose == 4: i, e2 = 4, 'shocked'
+        return Char('marcaow', i, e2, 760, 1500, HM * (1.1 if i == 4 else 1.0), shadow=(250, 22))
     P = lambda pose, e: fit('pac', pose, e, 470, 1203, 350, 0, shadow=(240, 26), blink='blink')
     # Marcão asleep: whole drawing MAHd6gA1F_k (2 mouth frames); its spread arms make it wide, so it is sized to fit
     # between Cláudia's right edge and the set's edge
@@ -98,7 +113,7 @@ def scene():
                       trans='dissolve', push=0.04, chars=[SLEEP], talk=snore(t + 0.15, 1, 0.9)))
     t = shots[-1]['t1']
     t = say(C(9, 'angry'), 'EP11-C06', t, snap=(0.06 + 1.1, 1.12))
-    t = say(M(4, 'shocked'), 'EP11-M05', t, trans=None, snap=(0.05, 1.08), z=2.0)
+    t = say(M(4, 'shocked'), 'EP11-M05', t, trans=None, snap=(0.05, 1.08), z=1.7)
     # "Acabou faz uma hora, seu [bip]. Foi três a dois.": cut to the full-time score on "Foi três a dois"
     t = say(C(9, 'angry'), 'EP11-C07', t)
     tv = shots[-1]['talk'][0][2] + 1.95; end = shots[-1]['t1']; shots[-1]['t1'] = tv
@@ -108,10 +123,10 @@ def scene():
     t = say(C(9, 'suspicious'), 'EP11-C08', t)
     # blame: one pulled-back shot with BOTH (user 2026-12-16): Marcão standing, pointing at Paçoca on the sofa, the
     # fingertip stopping ~15 px short of him; camera between them, both whole in frame
-    Pr = fit('pac', 0, 'unimpressed', 300, 1203, 350, 0, shadow=(240, 26), blink='blink'); gapx = -15   # room for Marcão's arm
-    Mf = fit('marcao', 1, 'shocked', 690, 1640, 860, 0, shadow=(250, 24))
-    Mf = Char('marcao', 1, 'shocked', Mf.x + (edge(Pr, +1) + gapx - edge(Mf, -1)), Mf.y, Mf.h, shadow=(250, 24), blink='blink')
-    zb = 1.15; cxb = min(max((hx(Pr) + hx(Mf)) / 2, 540 / zb), 944 - 540 / zb)
+    Pr = fit('pac', 0, 'unimpressed', 190, 1203, 350, 0, shadow=(240, 26), blink='blink'); gapx = -15   # room for Marcão's arm
+    Mf = Char('marcaow', 5, 'shocked', 690, 1640, HM * 1.15, shadow=(250, 24))
+    Mf = Char('marcaow', 5, 'shocked', Mf.x + (edge(Pr, +1) + gapx - edge(Mf, -1)), Mf.y, Mf.h, shadow=(250, 24))
+    zb = 1.0; cxb = min(max((hx(Pr) + hx(Mf)) / 2, 540 / zb), 944 - 540 / zb)
     a = t + 0.06
     shots.append(dict(t0=t, t1=a + L['EP11-M07'] + 0.6, set=SOFA, cam=(cxb, Mf.y - Mf.h * 0.52, zb), trans='dissolve', push=0.04,
                       chars=[Pr, Mf], talk=[line(Mf, 'EP11-M07', a)]))
