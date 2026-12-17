@@ -120,7 +120,8 @@ def render_shot(shot, t_global, set_img):
         u = ease(t / 0.35); cx = g[0] + (cx0 - g[0]) * u; cy = g[1] + (cy0 - g[1]) * u; z = g[2] + (z - g[2]) * u
     C = cam_matrix(cx, cy, z)
     out = cv2.warpAffine(set_img, C, (OW, OH), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)[..., :3].copy()
-    walk = shot.get('walk', {})             # {char index: world px to cover over the shot}: a walk-off with a step bob
+    walk = shot.get('walk', {})             # {char index: world px, or (px, bob px)}: a smooth walk-off; bob 0 by default
+                                            # (user 2026-12-17: the up-and-down step bob "doesn't look good")
     for ci, ch in enumerate(shot['chars']):
         v = 'X'
         for (who, key, at, a, b) in shot.get('talk', []):
@@ -131,7 +132,9 @@ def render_shot(shot, t_global, set_img):
                     if 0 <= fi < len(s): v = s[fi]
         wx = wy = 0.0
         if ci in walk:
-            u = t / max(dur, 0.1); wx = walk[ci] * u; wy = -abs(np.sin(np.pi * t / 0.32)) * 7
+            dx, bob = walk[ci] if isinstance(walk[ci], tuple) else (walk[ci], 0)
+            u = t / max(dur, 0.1); u = u * u * (3 - 2 * u) * 0.5 + u * 0.5      # eased start/stop
+            wx = dx * u; wy = -abs(np.sin(np.pi * t / 0.32)) * bob
         T = np.array([[1, 0, wx], [0, 1, wy]], np.float32)
         if ch.shadow:
             sp = shadow_sprite(*ch.shadow); H, W = sp.shape[:2]
