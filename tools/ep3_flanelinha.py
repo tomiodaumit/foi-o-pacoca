@@ -128,8 +128,11 @@ def scene():
     m15 = M(15)
     shots.append(dict(t0=t, t1=blame, set=DUSK, cam=(hx_face(m15), frame_y(m15, 2.15), 2.15), trans='dissolve',
                       chars=[m15], talk=[line(m15, 'EP3-M06', a)]))
-    Pb = P(0, 'unimpressed', 150)
-    Mp = M(16, 600); Mp = M(16, 600 + (edge(Pb, +1) + 18 - edge(Mp, -1)))
+    Pb = P(0, 'unimpressed', 215)
+    # v3 (user: "points up instead of down at Paçoca"): Canva MAHd_-iOAsw, pointing DOWN at him (pose 17), same height as pose 16
+    H16 = M(16).h
+    Md = lambda x: W('marcaow', 17, 'shocked', x, FEET, H16, 17, 'shocked', shadow=(260, 24))
+    Mp = Md(600); Mp = Md(600 + (edge(Pb, +1) + 18 - edge(Mp, -1)))
     zb = 1.15; cxb = min(max((hx(Pb) + hx_face(Mp)) / 2, 540 / zb), 944 - 540 / zb)
     shots.append(dict(t0=blame, t1=flash, set=DUSK, cam=(cxb, min(FEET + 60 - 839 / zb, 1680 - 839 / zb), zb), trans=None, push=0.03,
                       chars=[Pb, Mp], talk=[(Mp, 'EP3-M06', a, 0, L['EP3-M06'])]))
