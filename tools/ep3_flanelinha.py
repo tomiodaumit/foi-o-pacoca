@@ -154,7 +154,7 @@ def scene():
     a = t + 0.2; tyre = a + 5.72; back = a + 7.60; end = a + L['EP3-P02']
     shots.append(dict(t0=t, t1=tyre, set=DUSK, cam=PCU, trans='dissolve', push=0.06, chars=[PC(5, 'smug')],
                       talk=[line(PC(5, 'smug'), 'EP3-P02', a)]))
-    pee2 = Char('pacpee', 0, 'pee', 790, 950, 240, flip=True, shadow=(140, 12))
+    pee2 = Char('pacpee', 0, 'pee', 700, 965, 240, flip=True, shadow=(140, 12))
     shots.append(dict(t0=tyre, t1=back, set=DUSK, cam=(696, 790, 1.9), trans=None, push=0.04, chars=[pee2]))
     p6 = PC(6, 'smug')
     shots.append(dict(t0=back, t1=end + 1.8, set=DUSK, cam=(hx(p6), frame_y(p6, 2.6, hx(p6)) + 20, 2.6), trans=None, push=0.04,
