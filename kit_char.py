@@ -35,6 +35,10 @@ CHARS = {
     # (the Canva extra heads MAHdzLVQ1es had different eyes: user "they don't match")
     'neide': dict(heads='neide_heads_all.png', mouths='mae_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=3,
                   thicken=1, expr=['neutral', 'suspicious', 'shocked', 'smug', 'blink', 'look_left', 'innocent', 'look_right'], rows=4),
+    # Jurandir (Ep. 3 flanelinha): whole drawings only (tools/whole_puppet.py), Canva MAHd_USCWJw + MAHd_T2S2Ys, ref MAHd_GkB8DQ opt 2;
+    # mouthless, grey stubble round the mouth area: the mouth goes on the stubble below his nose
+    'jurandir': dict(mouths='marcao_mouths.png', mouth_w=1.9, mouth_dy=0.42, stubble=True, patch_erode=16, thicken=1, head_thicken=0, head_frac=0.36, nose_close=3, nose_min=150,
+                     expr=['neutral'], rows=1),
     # Jorge: ref MAHdtWs5Sb8, heads MAHdtT6XIik: mouth goes in the bare patch inside the goatee, goatee in front
     'jorge': dict(heads='jorge_heads.png', mouths='marcao_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=16,
                   thicken=1, head_thicken=1, goatee=True, nose_pick='top', expr=['neutral', 'offended', 'shocked', 'smug'], rows=2),
@@ -60,13 +64,14 @@ CHARS = {
 }
 
 
-def nose(h, pick='centre', min_area=150):
+def nose(h, pick='centre', min_area=150, close=0):
     """enclosed skin-coloured blob, centred, in the lower middle of the face (not the eyes: they are white)"""
     H, W = h.shape[:2]
     dark = (h[..., :3].max(2) < 70) & (h[..., 3] > 200)
+    if close: dark = ndi.binary_closing(dark, iterations=close)     # Jurandir: his nose outline has gaps
     holes = ndi.binary_fill_holes(dark) & ~dark
     c = h[..., :3]
-    skin = (c[..., 0] > 180) & (c[..., 0] - c[..., 2] > 25) & (c.min(2) < 230)
+    skin = (c[..., 0] > (170 if close else 180)) & (c[..., 0] - c[..., 2] > 25) & (c.min(2) < 230)
     lab, k = ndi.label(holes & skin)
     best = None
     for i in range(1, k + 1):

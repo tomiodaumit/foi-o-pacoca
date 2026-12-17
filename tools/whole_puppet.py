@@ -38,19 +38,39 @@ def head_box(f):
     hair_row = top + int(0.06 * H); xs = np.nonzero(a[hair_row])[0]
     runs = np.split(xs, np.nonzero(np.diff(xs) > 2)[0] + 1); run = max(runs, key=len); cx = int(run.mean())
     w = int(0.30 * H) if H > 0 else 100
-    return max(0, top - 4), min(f.shape[0], top + int(0.42 * H)), max(0, cx - w), min(f.shape[1], cx + w)
+    return max(0, top - 4), min(f.shape[0], top + int(cf.get('head_frac', 0.42) * H)), max(0, cx - w), min(f.shape[1], cx + w)
 
 
 for i, (lab, f) in enumerate(zip(labels, figs)):
     pose_name, e = lab.split(':')
     if cf.get('head_thicken'): f = KC.thicken_lines(f, cf['head_thicken'])
-    y0, y1, x0, x1 = head_box(f); h = f[y0:y1, x0:x1]
-    nx, ntop, nbot, nw = KC.nose(h, cf.get('nose_pick', 'centre'), cf.get('nose_min', 60))
-    sc = mouth_w * nw / lineA; cy = nbot + dy * (nbot - ntop); must = None
-    if cf.get('mustache'):
-        must, mb = KC.mustache(h, nbot, nx); cy = mb + dy * (nbot - ntop)
-    col = (h[:, int(nx), :3].max(1) < 70) & (h[:, int(nx), 3] > 200)
-    chin = int(cy) + 4 + int(np.argmax(col[int(cy) + 4:]))
+    if cf.get('stubble'):
+        # Jurandir: Canva drew a faint smile inside his grey stubble; find the stubble patch, paint the smile out, and
+        # put the talking mouth in the stubble (no nose search: his nose outline is open)
+        import cv2
+        Hf = f.shape[0]; up = f[:int(0.40 * Hf)]; c = up[..., :3]
+        grey = (c.max(2) - c.min(2) < 60) & (c.max(2) > 95) & (c.max(2) < 190) & (up[..., 3] > 200)
+        lab, k = ndi.label(ndi.binary_closing(grey, iterations=3)); sz = ndi.sum(np.ones_like(lab), lab, range(1, k + 1))
+        j = int(np.argmax(sz)) + 1; st = ndi.binary_fill_holes(lab == j)
+        ys, xs = np.nonzero(st); sy0, sy1, sx0, sx1 = ys.min(), ys.max(), xs.min(), xs.max()
+        inner = ndi.binary_erosion(st, iterations=5)
+        ink = inner & (c.max(2) < 120) & ~grey
+        ink = ndi.binary_dilation(ink, iterations=2) & inner
+        img = cv2.cvtColor(f[..., :3].clip(0, 255).astype(np.uint8), cv2.COLOR_RGB2BGR)
+        m8 = np.zeros(img.shape[:2], np.uint8); m8[:up.shape[0]][ink] = 255
+        img = cv2.inpaint(img, m8, 5, cv2.INPAINT_TELEA)
+        f = f.copy(); f[..., :3] = cv2.cvtColor(img, cv2.COLOR_BGR2RGB).astype(f.dtype)
+        y0, y1, x0, x1 = 0, f.shape[0], 0, f.shape[1]; h = f
+        nx = (sx0 + sx1) / 2; nw = (sx1 - sx0) * 0.36; ntop, nbot = sy0 - 20, sy0
+        sc = mouth_w * nw / lineA; cy = sy0 + dy * (sy1 - sy0); must = None; chin = sy1 + 4
+    else:
+      y0, y1, x0, x1 = head_box(f); h = f[y0:y1, x0:x1]
+      nx, ntop, nbot, nw = KC.nose(h, cf.get('nose_pick', 'centre'), cf.get('nose_min', 60), cf.get('nose_close', 0))
+      sc = mouth_w * nw / lineA; cy = nbot + dy * (nbot - ntop); must = None
+      if cf.get('mustache'):
+          must, mb = KC.mustache(h, nbot, nx); cy = mb + dy * (nbot - ntop)
+      col = (h[:, int(nx), :3].max(1) < 70) & (h[:, int(nx), 3] > 200)
+      chin = int(cy) + 4 + int(np.argmax(col[int(cy) + 4:]))
     row = []
     for v, m in zip(KC.VIS, mouths):
         ms = KC.resize(m, sc)
