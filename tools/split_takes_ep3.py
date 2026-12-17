@@ -41,3 +41,12 @@ json.dump(texts, open('src/text_pacoca.json', 'w'), ensure_ascii=False, indent=1
 # windows read off the clips' own loudness (20 ms frames)
 for k, a, b in [('EP3-M04', 3.33, 3.66), ('EP3-M08', 1.06, 1.32)]:
     subprocess.run(['python3', 'tools/bake_bleep.py', f'public/audio/pacoca_raw/{k}.wav', f'public/audio/pacoca/{k}.wav', k, str(a), str(b), '0.2'], check=True)
+
+# v3 (user 2026-12-17: "long pause between Marcão and Jurandir" at 0:39): M06's own take holds a 1.34 s silence
+# before "Foi o Paçoca!" (1.94-3.28 s of the clip); keep 0.35 s of it
+for d in ('public/audio/pacoca', 'public/audio/pacoca_raw'):
+    f = f'{d}/EP3-M06.wav'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-filter_complex',
+                    '[0]atrim=0:2.29,asetpts=PTS-STARTPTS[a];[0]atrim=3.28,asetpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=0:a=1',
+                    '/tmp/m06.wav'], check=True)
+    subprocess.run(['mv', '/tmp/m06.wav', f], check=True)

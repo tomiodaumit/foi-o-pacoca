@@ -107,9 +107,12 @@ def scene():
     t = say(M(12), 'EP3-M03', t)
     t = say(J(3), 'EP3-J04', t)
     # wide: the three of them, Marcão heading for the bar (silent)
-    shots.append(dict(t0=t, t1=t + 1.3, set=DAY, cam=WIDE, trans='dissolve', push=0.04,
-                      chars=[P(3, 'neutral', 85), M(12, 420), J(3, 740)]))   # walking pose is wide: spread out, no overlap
-    t += 1.3
+    # v3 (user: they look and wave in different directions; "they should be walking in opposite directions"): Marcão
+    # (mirrored, facing the bar) walks off left with Paçoca, Jurandir walks off right, waving back at him
+    Mw = W('marcaow', 12, 'smug', 470, FEET, 760, 10, 'angry', shadow=(260, 24), flip=True)
+    shots.append(dict(t0=t, t1=t + 1.6, set=DAY, cam=WIDE, trans='dissolve', push=0.03,
+                      chars=[fit('pac', 3, 'neutral', 170, FEET, 300, 0, shadow=(200, 22), flip=True), Mw, J(3, 770)], walk={0: -150, 1: -150, 2: 110}))
+    t += 1.6
     # ---- dusk, some beers later: the ticket on the windscreen; the tow truck is already hooked up behind them
     audio.append((X + 'sfx_paper.wav', t + 0.3, 0, None, 0.6))
     shots.append(dict(t0=t, t1=t + 1.6, set=DUSK, cam=WIDE, trans='dissolve', push=0.04,
@@ -121,7 +124,7 @@ def scene():
     t = say(J(5), 'EP3-J06', t, DUSK)
     # M06: "Então quem me fez parar na frente da placa?" close on Marcão; "Foi o Paçoca!" = ONE pulled-back shot with
     # both, his finger stopping short of Paçoca; "Ele parou pra fazer xixi..." = the flashback at the sign (day set)
-    a = t + 0.06; blame = a + 3.20; flash = a + 4.38; end = a + L['EP3-M06'] + 0.3
+    a = t + 0.06; blame = a + 2.25; flash = a + 3.40; end = a + L['EP3-M06'] + 0.3   # v3: M06's inner pause trimmed
     m15 = M(15)
     shots.append(dict(t0=t, t1=blame, set=DUSK, cam=(hx_face(m15), frame_y(m15, 2.15), 2.15), trans='dissolve',
                       chars=[m15], talk=[line(m15, 'EP3-M06', a)]))
@@ -144,17 +147,17 @@ def scene():
     t = say(M(13), 'EP3-M07', t, DUSK)
     t = say(J(6), 'EP3-J07', t, DUSK)
     # the tow truck starts up: wide, everyone sees it
-    audio.append((X + 'sfx_truckleave.wav', t + 0.1, 0, None, 0.8))
-    shots.append(dict(t0=t, t1=t + 1.7, set=DUSK, cam=(472, 840, 1.0), trans='dissolve', push=0.05,
+    audio.append((X + 'sfx_truckleave.wav', t - 0.35, 0, None, 0.8))   # v3: starts under J07's tail (user: long pause)
+    shots.append(dict(t0=t, t1=t + 0.9, set=DUSK, cam=(472, 840, 1.0), trans=None, push=0.05,
                       chars=[P(0, 'shocked'), M(15), J(6)]))
-    t += 1.7
+    t += 0.9
     t = say(M(15), 'EP3-M08', t, DUSK, snap=(0.06 + 0.9, 1.1))
     t = say(J(7), 'EP3-J08', t, DUSK)
     # Paçoca to the viewer; on "Fiz xixi no pneu do guincho" cut to him at the truck's tyre, back to him to end
     a = t + 0.2; tyre = a + 5.72; back = a + 7.60; end = a + L['EP3-P02']
     shots.append(dict(t0=t, t1=tyre, set=DUSK, cam=PCU, trans='dissolve', push=0.06, chars=[PC(5, 'smug')],
                       talk=[line(PC(5, 'smug'), 'EP3-P02', a)]))
-    pee2 = Char('pacpee', 0, 'pee', 700, 965, 240, flip=True, shadow=(140, 12))
+    pee2 = Char('pacpee', 0, 'pee', 790, 988, 205, flip=True, shadow=(140, 12))
     shots.append(dict(t0=tyre, t1=back, set=DUSK, cam=(696, 790, 1.9), trans=None, push=0.04, chars=[pee2]))
     p6 = PC(6, 'smug')
     shots.append(dict(t0=back, t1=end + 1.8, set=DUSK, cam=(hx(p6), frame_y(p6, 2.6, hx(p6)) + 20, 2.6), trans=None, push=0.04,

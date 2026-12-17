@@ -120,7 +120,8 @@ def render_shot(shot, t_global, set_img):
         u = ease(t / 0.35); cx = g[0] + (cx0 - g[0]) * u; cy = g[1] + (cy0 - g[1]) * u; z = g[2] + (z - g[2]) * u
     C = cam_matrix(cx, cy, z)
     out = cv2.warpAffine(set_img, C, (OW, OH), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)[..., :3].copy()
-    for ch in shot['chars']:
+    walk = shot.get('walk', {})             # {char index: world px to cover over the shot}: a walk-off with a step bob
+    for ci, ch in enumerate(shot['chars']):
         v = 'X'
         for (who, key, at, a, b) in shot.get('talk', []):
             if who is ch:
@@ -128,10 +129,14 @@ def render_shot(shot, t_global, set_img):
                 if a <= tf < b:
                     fi = int(tf * FPS); s = VIS[key]
                     if 0 <= fi < len(s): v = s[fi]
+        wx = wy = 0.0
+        if ci in walk:
+            u = t / max(dur, 0.1); wx = walk[ci] * u; wy = -abs(np.sin(np.pi * t / 0.32)) * 7
+        T = np.array([[1, 0, wx], [0, 1, wy]], np.float32)
         if ch.shadow:
             sp = shadow_sprite(*ch.shadow); H, W = sp.shape[:2]
-            draw(out, sp, compose(C, np.array([[1, 0, ch.x - W / 2], [0, 1, ch.y - H / 2]], np.float32)))
-        draw(out, img(ch.path(v, ch.blink if ch.blinking(t_global) else None)), compose(C, ch.place()))
+            draw(out, sp, compose(C, np.array([[1, 0, ch.x + wx - W / 2], [0, 1, ch.y - H / 2]], np.float32)))
+        draw(out, img(ch.path(v, ch.blink if ch.blinking(t_global) else None)), compose(C, compose(T, ch.place())))
     ov = shot.get('overlay')                # (rgba path, fade-in start in shot, fade-out start in shot)
     if ov and t >= ov[1]:
         o = img(ov[0]).copy(); u = min(1, (t - ov[1]) / 0.2)
