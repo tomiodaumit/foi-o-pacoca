@@ -8,9 +8,11 @@ Read the Claude Project "Foi o Paçoca" docs: `claude/Handoff - recursos existen
 Canva IDs, per-episode notes), `claude/handoff-pacoca.md`, `claude/Formato do Episodio - Foi o Pacoca.md`,
 `claude/estrategia-monetizacao.md`.
 
-## Green screen: ALWAYS (user, 2026-12-14 and again 2026-12-15)
-- Every character art sheet (heads, poses, props a character holds) is made in Canva on solid pure green #00FF00,
-  edge to edge, with nothing green on the character. Only sets and full drawn scenes are not on green.
+## Green screen: ALWAYS (user, 2026-12-14, 2026-12-15 and again 2026-12-17)
+- EVERY Canva image of a character is on solid pure green #00FF00, edge to edge, with nothing green on the
+  character: heads, poses, whole drawings, props a character holds, AND new-character DESIGN OPTIONS / reference
+  sheets (user 2026-12-17: "You forgot about the green screen" on Jurandir's design options). Write "background solid
+  pure green #00FF00 edge to edge" in every character prompt. Only sets and full drawn scenes are not on green.
 - Check each Canva result's preview before giving the user the link. Canva often returns a WHITE background even
   when asked for green: then run the green-fill edit ("Keep this image exactly the same… fill the whole background
   with solid pure green #00FF00, edge to edge") and send only the green version.
