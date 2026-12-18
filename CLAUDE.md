@@ -19,6 +19,7 @@ Canva IDs, per-episode notes), `claude/handoff-pacoca.md`, `claude/Formato do Ep
 - Characters who wear green/teal (Marcão, Neide, Davi) are keyed with `strict_key=True` in kit_char_body.py.
 
 ## Other standing rules
+- **No follow / subscribe closing shot** (user 2026-12-18 19:55: "no more ending scenes saying follow us"): episodes end on Paçoca's last beat, as rendered. Don't run tools/cta_overlay.py build on new episodes.
 - Make as many Canva sheets as an episode needs (every gesture, prop in hand, gaze); batch the links per episode.
 - Blink / gaze heads are derived from the character's own neutral head with `tools/derive_eyes.py` (Canva-made
   gaze heads drift in eye style).
