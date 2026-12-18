@@ -23,7 +23,7 @@ CUTS = [
     ('P11-N08', 'Neide', 24.54, 25.96, 'Foi o Paçoca!'),
     ('P11-P01', 'Pacoca', 0.00, 6.80, 'Eu tô enterrado até o pescoço! Quem me enterrou foi ela! Comeu o pacote inteiro e jogou o farelo em mim pra disfarçar!'),
     ('P11-N09', 'Neide', 26.48, 28.96, 'Me vê outro biscoito. E o seu telefone.'),
-    ('P11-B08', 'Biscoito', 25.84, 29.76, 'O telefone é do meu filho. Ele gosta de mulher mais experiente.'),
+    ('P11-B08', 'Biscoito', 25.84, 29.15, 'O telefone é do meu filho. Ele gosta de mulher mais experiente.'),
     ('P11-N10', 'Neide', 29.64, 30.92, 'Quantos anos ele tem?'),
     ('P11-B09', 'Biscoito', 29.84, None, 'Vinte e dois.'),
     ('P11-N11', 'Neide', 31.44, None, 'Me vê mais um mate.'),

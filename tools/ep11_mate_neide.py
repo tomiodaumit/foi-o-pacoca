@@ -59,11 +59,14 @@ def mound(X, Y, width):
 def scene():
     BX, NX = 715, 370                    # Seu Biscoito standing by the cooler, Neide sitting on the canga
     MX, MY, MWD = 200, 1580, 500         # the mound, front-left on the sand
-    BE = {0: 'happy', 1: 'smug', 2: 'sly', 3: 'innocent', 4: 'smug', 5: 'sly', 6: 'smug'}
-    NE = {20: 'happy', 21: 'shocked', 22: 'smug', 23: 'unimpressed', 24: 'shocked', 25: 'angry', 26: 'smug'}
+    BE = {0: 'happy', 1: 'smug', 2: 'sly', 3: 'innocent', 4: 'smug', 5: 'sly', 6: 'smug', 7: 'happy'}
+    NE = {20: 'happy', 21: 'shocked', 22: 'smug', 23: 'unimpressed', 24: 'shocked', 25: 'angry', 26: 'smug', 27: 'eat', 28: 'brush'}
     # each Canva sheet gets its own reference pose (the two sheets were drawn at different sizes)
-    B = lambda p, x=BX: W("biscoitow", p, BE[p], x, 1470, 600, *((1, 'smug') if p < 4 else (6, 'smug')), shadow=(230, 20))
-    N = lambda p, x=NX: W("neidew", p, NE[p], x, 1400, 420, *((21, 'shocked') if p < 24 else (26, 'smug')), shadow=(300, 22))
+    # each Canva sheet gets its own reference pose (the sheets were drawn at different sizes); 7 (handing the bag,
+    # MAHeGPB9lYw) and Neide 27/28 (eating, brushing the crumbs off, MAHeGBMIeTU: static drawings, mouths drawn) are
+    # one-figure sheets: they are their own reference
+    B = lambda p, x=BX: W("biscoitow", p, BE[p], x, 1470, 600, *((1, 'smug') if p < 4 else (6, 'smug') if p < 7 else (7, 'happy')), shadow=(230, 20))
+    N = lambda p, x=NX: W("neidew", p, NE[p], x, 1400, 420, *((21, 'shocked') if p < 24 else (26, 'smug') if p < 27 else (p, NE[p])), shadow=(300, 22))
     mb, mf, (hx0, hy0) = mound(MX, MY, MWD)
     PH = 250                              # Paçoca sitting (pose 0), his neck in the hole
     P = lambda e: fit('pac', 0, e, hx0, hy0 + 0.52 * PH, PH, 0, blink='blink')
@@ -133,9 +136,22 @@ def scene():
     t = say(N(23), 'P11-N05', t)
     t = say(B(2), 'P11-B06', t)
     t = say(N(23), 'P11-N06', t)
-    # silent beat: he pours the mate (wide)
-    shots.append(dict(t0=t, t1=t + 1.3, set=ST, cam=WIDE, trans='dissolve', push=0.03, chars=[mb, P('unimpressed'), mf, N(23), B(5)]))
+    # the biscoito beat (user v1: "her biscoito disappears out of nowhere"): he pours the mate, hands her the bag,
+    # she eats the whole bag staring at the sea, then brushes the crumbs off onto Paçoca's head
+    shots.append(dict(t0=t, t1=t + 1.2, set=ST, cam=WIDE, trans='dissolve', push=0.03, chars=[mb, P('unimpressed'), mf, N(23), B(5)]))
+    t += 1.2
+    bb = B(7); nmid = (hx_face(N(23)) + hx_face(bb)) / 2
+    shots.append(dict(t0=t, t1=t + 1.3, set=ST, cam=(min(max(nmid, 540 / 1.6), 944 - 540 / 1.6), 1480 + 30 - 839 / 1.6, 1.6),
+                      trans='cut', push=0.03, chars=[mb, P('unimpressed'), mf, N(23), bb]))
     t += 1.3
+    ne, nb2 = N(27), N(28)
+    zc = 1.45; cxc = min(max((hx(P('unimpressed')) + hx_face(ne)) / 2, 540 / zc), 944 - 540 / zc); cyc = min(MY + 30 - 839 / zc, 1680 - 839 / zc)
+    shots.append(dict(t0=t, t1=t + 2.6, set=ST, cam=(cxc, cyc, zc), trans='dissolve', push=0.05, chars=[mb, P('unimpressed'), mf, ne]))
+    for k in range(4):
+        audio.append(('public/audio/sfx/sfx_crunch.wav', t + 0.25 + 0.6 * k, 0, None, 0.5))
+    t += 2.6
+    shots.append(dict(t0=t, t1=t + 1.6, set=ST, cam=(cxc, cyc, zc), trans='cut', push=0.03, chars=[mb, P('blink'), mf, nb2]))
+    t += 1.6
     t = say(N(24), 'P11-N07', t, snap=(0.1, 1.1))
     t = say(B(3), 'P11-B07', t)
     # N08 "Foi o Paçoca!": ONE pulled-back shot, Neide pointing DOWN at Paçoca in the sand, finger short of his head
