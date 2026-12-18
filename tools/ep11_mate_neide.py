@@ -144,13 +144,18 @@ def scene():
     shots.append(dict(t0=t, t1=t + 1.3, set=ST, cam=(min(max(nmid, 540 / 1.6), 944 - 540 / 1.6), 1480 + 30 - 839 / 1.6, 1.6),
                       trans='cut', push=0.03, chars=[mb, P('unimpressed'), mf, N(23), bb]))
     t += 1.3
-    ne, nb2 = N(27), N(28)
+    # eating → brushing is a pose change in the SAME framing (user v2: "glitch at 0:38"): both drawings come from one
+    # Canva sheet, so one scale (ref 27), and the brushing one is placed so her FACE stays exactly where it was (the
+    # loose crumbs threw off the feet-centred placement); the camera holds still across the two shots
+    ne = N(27)
+    nb2 = W("neidew", 28, 'brush', NX, 1400, 420, 27, 'eat', shadow=(300, 22))
+    nb2 = W("neidew", 28, 'brush', NX + (hx_face(ne) - hx_face(nb2)), 1400, 420, 27, 'eat', shadow=(300, 22))
     zc = 1.45; cxc = min(max((hx(P('unimpressed')) + hx_face(ne)) / 2, 540 / zc), 944 - 540 / zc); cyc = min(MY + 30 - 839 / zc, 1680 - 839 / zc)
-    shots.append(dict(t0=t, t1=t + 2.6, set=ST, cam=(cxc, cyc, zc), trans='dissolve', push=0.05, chars=[mb, P('unimpressed'), mf, ne]))
+    shots.append(dict(t0=t, t1=t + 2.6, set=ST, cam=(cxc, cyc, zc), trans='dissolve', push=0.0, chars=[mb, P('unimpressed'), mf, ne]))
     for k in range(4):
         audio.append(('public/audio/sfx/sfx_crunch.wav', t + 0.25 + 0.6 * k, 0, None, 0.5))
     t += 2.6
-    shots.append(dict(t0=t, t1=t + 1.6, set=ST, cam=(cxc, cyc, zc), trans='cut', push=0.03, chars=[mb, P('blink'), mf, nb2]))
+    shots.append(dict(t0=t, t1=t + 1.6, set=ST, cam=(cxc, cyc, zc), trans='cut', push=0.0, chars=[mb, P('blink'), mf, nb2]))
     t += 1.6
     t = say(N(24), 'P11-N07', t, snap=(0.1, 1.1))
     t = say(B(3), 'P11-B07', t)
