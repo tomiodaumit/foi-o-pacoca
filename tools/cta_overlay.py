@@ -167,7 +167,7 @@ def build(variant, src, dst):
     # music bed continues where the episode's loop would be; level matched to the episode's last (wordless) second
     moff = dur % 60.0
     tail, raw = _rms(src, dur - 0.9, 0.8), _rms(MUSIC, moff, END_SECS)
-    gain = min(0.6, max(0.03, tail / raw)) if raw > 0 else 0.11
+    gain = min(0.6, max(0.4, tail / raw)) if raw > 0 else 0.4   # floor: a near-silent tail made it too quiet
     endshot(variant, f'{tmp}/end.mp4', W, H, FPS, moff, gain, tmp)
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', src, '-i', f'{tmp}/end.mp4', '-filter_complex',
                     '[0:v]format=yuv420p,setsar=1[v0];[1:v]setsar=1[v1];'
