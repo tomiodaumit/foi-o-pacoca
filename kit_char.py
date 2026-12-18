@@ -42,6 +42,9 @@ CHARS = {
                    expr=['neutral'], rows=1),
     'jurandir': dict(mouths='marcao_mouths.png', mouth_w=1.9, mouth_dy=0.42, stubble=True, patch_erode=16, thicken=1, head_thicken=0, head_frac=0.36, nose_close=3, nose_min=150,
                      expr=['neutral'], rows=1),
+    # Seu Biscoito (posting nº 11, beach vendor): whole drawings only, Canva MAHeFynqMiM + MAHeFyXO2z4 (design MAHeF4uDmi0 opt 1); grey moustache like Marcão
+    'biscoito': dict(mouths='marcao_mouths.png', mouth_w=2.4, mouth_dy=0.45, patch_erode=16, thicken=1, head_thicken=0, mustache=True, mustache_grey=True,
+                     expr=['neutral'], rows=1),
     # Jorge: ref MAHdtWs5Sb8, heads MAHdtT6XIik: mouth goes in the bare patch inside the goatee, goatee in front
     'jorge': dict(heads='jorge_heads.png', mouths='marcao_mouths.png', mouth_w=1.9, mouth_dy=1.1, patch_erode=16,
                   thicken=1, head_thicken=1, goatee=True, nose_pick='top', expr=['neutral', 'offended', 'shocked', 'smug'], rows=2),
@@ -115,10 +118,11 @@ def thicken(ms, px):
     return out
 
 
-def mustache(h, nbot, nx):
-    """the big dark blob right under the nose"""
+def mustache(h, nbot, nx, grey=False):
+    """the big dark blob right under the nose (grey=True: a grey moustache, Seu Biscoito)"""
     H, W = h.shape[:2]
-    d = (h[..., :3].max(2) < 70) & (h[..., 3] > 200)
+    c = h[..., :3]
+    d = ((c.max(2) < 70) if not grey else ((c.max(2) - c.min(2) < 25) & (c.max(2) > 60) & (c.max(2) < 150))) & (h[..., 3] > 200)
     solid = ndi.binary_opening(d, iterations=3)
     lab, k = ndi.label(solid); best = None
     for i in range(1, k + 1):

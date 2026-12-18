@@ -63,6 +63,29 @@ for i, (lab, f) in enumerate(zip(labels, figs)):
         y0, y1, x0, x1 = 0, f.shape[0], 0, f.shape[1]; h = f
         nx = (sx0 + sx1) / 2; nw = (sx1 - sx0) * 0.36; ntop, nbot = sy0 - 20, sy0
         sc = mouth_w * nw / lineA; cy = sy0 + dy * (sy1 - sy0); must = None; chin = sy1 + 4
+    elif cf.get('mustache_grey'):
+        # Seu Biscoito (nº 11): grey moustache, hat over the hair; the moustache is the widest flat grey blob in the
+        # top 45% of the figure. The mouth goes under it, centred on it, sized from its width.
+        Hf = f.shape[0]; up = f[:int(0.45 * Hf)]; c = up[..., :3]
+        grey = (c.max(2) - c.min(2) < 25) & (c.max(2) > 60) & (c.max(2) < 150) & (up[..., 3] > 200)
+        lab, k = ndi.label(ndi.binary_opening(grey, iterations=2)); best = None
+        for j in range(1, k + 1):
+            ys, xs = np.nonzero(lab == j)
+            if len(ys) < 150: continue
+            wd, ht = xs.max() - xs.min() + 1, ys.max() - ys.min() + 1
+            score = wd / ht * len(ys) ** 0.5
+            if wd > 1.6 * ht and (best is None or score > best[0]): best = (score, j)
+        assert best, 'moustache not found'
+        m = lab == best[1]; ys, xs = np.nonzero(m)
+        y0, y1, x0, x1 = 0, f.shape[0], 0, f.shape[1]; h = f
+        must = ndi.binary_dilation(m, iterations=3) & (f[..., 3] > 0) if False else None
+        mw = xs.max() - xs.min(); nx = (xs.min() + xs.max()) / 2; nw = 0.42 * mw
+        ntop, nbot = ys.min(), ys.max(); mb = ys.max()
+        sc = mouth_w * nw / lineA; cy = mb + dy * (nbot - ntop)
+        mk = np.zeros(f.shape[:2], bool); mk[:up.shape[0]] = ndi.binary_dilation(m, iterations=3)
+        must = mk & (f[..., 3] > 0)
+        col = (f[:, int(nx), :3].max(1) < 70) & (f[:, int(nx), 3] > 200)
+        chin = int(cy) + 4 + int(np.argmax(col[int(cy) + 4:]))
     else:
       y0, y1, x0, x1 = head_box(f)
       # --nose<i>=x,top,bottom,width (sheet-figure coords) gives a nose by hand: an open profile nose, or a chain loop
@@ -78,7 +101,7 @@ for i, (lab, f) in enumerate(zip(labels, figs)):
               if sh == -60 and f'--nose{i}' not in opt: raise
       sc = mouth_w * nw / lineA; cy = nbot + dy * (nbot - ntop); must = None
       if cf.get('mustache'):
-          must, mb = KC.mustache(h, nbot, nx); cy = mb + dy * (nbot - ntop)
+          must, mb = KC.mustache(h, nbot, nx, cf.get('mustache_grey', False)); cy = mb + dy * (nbot - ntop)
       col = (h[:, int(nx), :3].max(1) < 70) & (h[:, int(nx), 3] > 200)
       run = int(opt.get('--chin-run', 1))   # --chin-run=N: the jaw line is N+ dark px in a row (stubble dots are not)
       cr = np.convolve(col[int(cy) + 4:].astype(int), np.ones(run, int), 'full')[run - 1:] >= run if run > 1 else col[int(cy) + 4:]
