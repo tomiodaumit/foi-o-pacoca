@@ -114,11 +114,12 @@ def scene():
     # the picture comes back… on the news
     t0 = t; t = card('tv_ep12_news.png', t, 2.0, trans='cut')
     audio.append(('public/audio/plateia/sting.wav', t0 + 0.05, 0, None, 0.5))
-    # Jorge slips out, waving, walking off to the left during his line
-    j3 = J(3); a = t + 0.06
-    z = 2.15; x = min(max(hx_face(j3), 540 / z), 944 - 540 / z)
+    # Jorge slips out, waving, walking off to the RIGHT during his line: the drawing strides right (user v1: walking
+    # left made him look backwards)
+    j3 = J(3, 240); a = t + 0.06
+    z = 1.6; x = min(max(hx_face(j3) + 150, 540 / z), 944 - 540 / z)     # wider, he walks across the frame
     shots.append(dict(t0=t, t1=a + L['P12-J05'] + 0.3, set=SOFA, cam=(x, frame_y(j3, z), z), trans='dissolve',
-                      chars=[j3], talk=[line(j3, 'P12-J05', a)], walk={0: -260}))
+                      chars=[j3], talk=[line(j3, 'P12-J05', a)], walk={0: 420}))
     t = shots[-1]['t1']
     t = say(M(21), 'P12-M06', t)
     t = say(M(1), 'P12-M07', t)
