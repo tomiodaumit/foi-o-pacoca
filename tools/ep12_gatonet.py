@@ -114,12 +114,14 @@ def scene():
     # the picture comes back… on the news
     t0 = t; t = card('tv_ep12_news.png', t, 2.0, trans='cut')
     audio.append(('public/audio/plateia/sting.wav', t0 + 0.05, 0, None, 0.5))
-    # Jorge slips out, waving, walking off to the RIGHT during his line: the drawing strides right (user v1: walking
-    # left made him look backwards)
-    j3 = J(3, 240); a = t + 0.06
-    z = 1.6; x = min(max(hx_face(j3) + 150, 540 / z), 944 - 540 / z)     # wider, he walks across the frame
-    shots.append(dict(t0=t, t1=a + L['P12-J05'] + 0.3, set=SOFA, cam=(x, frame_y(j3, z), z), trans='dissolve',
-                      chars=[j3], talk=[line(j3, 'P12-J05', a)], walk={0: 420}))
+    # Jorge's exit (user v2: "I don't like the way tio Jorge walks out, create a scene in Canva"): "Ih… derrubaram o
+    # servidor." on his close-up, then on "Vou ali comprar pão" (2.38 s into the line) cut to the drawn scene of him
+    # walking out of the front door from behind, box under his arm, waving (Canva MAHeHtiM_tE → cards/exit_ep12.png)
+    j2 = J(2); a = t + 0.06; cut = a + 2.3
+    z = 2.15; x = min(max(hx_face(j2), 540 / z), 944 - 540 / z)
+    shots.append(dict(t0=t, t1=cut, set=SOFA, cam=(x, frame_y(j2, z), z), trans='dissolve', chars=[j2], talk=[line(j2, 'P12-J05', a)]))
+    shots.append(dict(t0=cut, t1=a + L['P12-J05'] + 0.6, card=K + 'exit_ep12.png', trans='cut', push=0.06))
+    audio.append((X + 'sfx_door.wav', a + L['P12-J05'] + 0.1, 0, None, 0.4))
     t = shots[-1]['t1']
     t = say(M(21), 'P12-M06', t)
     t = say(M(1), 'P12-M07', t)
