@@ -17,6 +17,7 @@ import numpy as np
 
 A = 'public/audio/pacoca/'; S = 'public/kit3/src/'; K = 'public/kit3/cards/'; X = 'public/audio/sfx/'
 DAY = S + 'set_street.png'; SEAT = S + 'set_backseat.png'
+BSEAT = (1150, 1720)    # Bia in the back seat: height, feet y (user v1: 'she looks tiny')
 
 
 def dur(path):
@@ -157,7 +158,7 @@ def scene():
     t = say(B(2), 'EP9-B09', t)
     t = say(D(1, 430), 'EP9-D08', t)
     # the silver car pulls up: Rodrigo grinning and waving through the window (drawn scene, no puppets)
-    shots.append(dict(t0=t, t1=t + 2.0, set=S + 'scene_rodrigo_arrives.png', cam=(470, 800, 1.9), trans='dissolve', push=0.08, chars=[]))
+    shots.append(dict(t0=t, t1=t + 2.0, set=S + 'scene_rodrigo_arrives.png', cam=(500, 680, 1.12), trans='dissolve', push=0.05, chars=[]))
     t += 2.0
     t = say(B(3), 'EP9-B10', t)
     audio.append((X + 'sfx_cardoor.wav', t - 0.1, 0, None, 0.7))
@@ -165,8 +166,8 @@ def scene():
     shots.append(dict(t0=t, t1=t + 1.4, set=S + 'scene_car_driver.png', cam=(472, 700, 1.25), trans='dissolve', push=0.05, chars=[]))
     t += 1.4
     t, _ = card(K + 'tarifa_ep9.png', None, t, pre=1.1)
-    bs = W('bia2w', 4, 'angry', 472, 1375, 700, 4, 'angry')   # sitting ON the cushion (seat top ~y 1120)
-    t = say(bs, 'EP9-B11', t, st=SEAT, snap=(0.06 + 0.75, 1.08))
+    bs = W('bia2w', 4, 'angry', 472, BSEAT[1], BSEAT[0], 4, 'angry')   # sitting ON the cushion (seat top ~y 1120)
+    t = say(bs, 'EP9-B11', t, st=SEAT, z=1.6, snap=(0.06 + 0.75, 1.08))   # pulled back a bit: the seat stays in view
     # Paçoca to the viewer: secret lean, then paws crossed on "Eu?"; hold, soft fade
     a = t + 0.2; eu = a + 6.05; end = a + L['EP9-P02']
     shots.append(dict(t0=t, t1=eu, set=DAY, cam=PCU, trans='dissolve', push=0.06, chars=[p5s],
