@@ -80,7 +80,9 @@ for i, (lab, f) in enumerate(zip(labels, figs)):
       if cf.get('mustache'):
           must, mb = KC.mustache(h, nbot, nx); cy = mb + dy * (nbot - ntop)
       col = (h[:, int(nx), :3].max(1) < 70) & (h[:, int(nx), 3] > 200)
-      chin = int(cy) + 4 + int(np.argmax(col[int(cy) + 4:]))
+      run = int(opt.get('--chin-run', 1))   # --chin-run=N: the jaw line is N+ dark px in a row (stubble dots are not)
+      cr = np.convolve(col[int(cy) + 4:].astype(int), np.ones(run, int), 'full')[run - 1:] >= run if run > 1 else col[int(cy) + 4:]
+      chin = int(cy) + 4 + int(np.argmax(cr))
     row = []
     for v, m in zip(KC.VIS, mouths):
         ms = KC.resize(m, sc)

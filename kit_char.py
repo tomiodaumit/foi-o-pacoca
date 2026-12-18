@@ -37,6 +37,9 @@ CHARS = {
                   thicken=1, expr=['neutral', 'suspicious', 'shocked', 'smug', 'blink', 'look_left', 'innocent', 'look_right'], rows=4),
     # Jurandir (Ep. 3 flanelinha): whole drawings only (tools/whole_puppet.py), Canva MAHd_USCWJw + MAHd_T2S2Ys, ref MAHd_GkB8DQ opt 2;
     # mouthless, grey stubble round the mouth area: the mouth goes on the stubble below his nose
+    # Seu Nonato (posting nº 10): whole drawings only (MAHeFvET-94, sitting); grey stubble like Jurandir's
+    'nonato': dict(mouths='marcao_mouths.png', mouth_w=3.0, mouth_dy=1.1, patch_erode=16, thicken=1, head_thicken=0, head_frac=0.36, nose_close=3, nose_min=150,
+                   expr=['neutral'], rows=1),
     'jurandir': dict(mouths='marcao_mouths.png', mouth_w=1.9, mouth_dy=0.42, stubble=True, patch_erode=16, thicken=1, head_thicken=0, head_frac=0.36, nose_close=3, nose_min=150,
                      expr=['neutral'], rows=1),
     # Jorge: ref MAHdtWs5Sb8, heads MAHdtT6XIik: mouth goes in the bare patch inside the goatee, goatee in front
