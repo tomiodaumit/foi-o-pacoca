@@ -5,6 +5,7 @@ green paw badge with a "+") and adds it as a short closing shot after a finished
 
   python3 tools/cta_overlay.py frames <variant> <width> <height> <outdir>   # RGBA PNG frames of the pop
   python3 tools/cta_overlay.py build <variant> <in.mp4> <out.mp4>    # episode + 2.2 s closing shot
+  python3 tools/cta_overlay.py end <variant> <out.mp4>               # the closing shot alone
   python3 tools/cta_overlay.py base <width> <height> <out.png>        # the closing shot's still (sofa + Paçoca)
   python3 tools/cta_overlay.py preview <variant> <background.png> <out.png>
 
@@ -133,17 +134,13 @@ def _rms(path, ss=None, t=None):
     return float(np.sqrt((x ** 2).mean())) if len(x) else 0.0
 
 
-def build(variant, src, dst):
-    """Episode + a closing shot: Paçoca on the sofa, thumbs up, the follow badge popping in."""
-    W, H, fps, dur = probe(src)
-    tmp = tempfile.mkdtemp()
+def endshot(variant, out, W=1080, H=1920, fps=30, moff=0.0, gain=0.55, tmp=None):
+    """The closing shot alone (2.2 s): sofa + Paçoca thumbs up, badge pops in, music bed fades out."""
+    own = tmp is None
+    tmp = tmp or tempfile.mkdtemp()
     global FPS; FPS = round(fps)
     n = frames(variant, W, H, tmp)
     base_frame(W, H, f'{tmp}/base.png')
-    # music bed continues where the episode's loop would be; level matched to the episode's last (wordless) second
-    moff = dur % 60.0
-    tail, raw = _rms(src, dur - 0.9, 0.8), _rms(MUSIC, moff, END_SECS)
-    gain = min(0.6, max(0.03, tail / raw)) if raw > 0 else 0.11
     D = END_SECS
     flt = (f"[1:v]setpts=PTS-STARTPTS+{POP_AT}/TB,format=rgba[pop];[2:v]format=rgba[hold];"
            f"[0:v][pop]overlay=0:0:eof_action=pass:enable='between(t,{POP_AT},{POP_AT + POP})'[a];"
@@ -159,7 +156,19 @@ def build(variant, src, dst):
                     '-i', 'public/audio/click.wav',
                     '-filter_complex', flt, '-map', '[v]', '-map', '[aud]', '-t', str(D),
                     '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', '-r', str(FPS),
-                    '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2', f'{tmp}/end.mp4'], check=True)
+                    '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2', out], check=True)
+    if own: shutil.rmtree(tmp)
+
+
+def build(variant, src, dst):
+    """Episode + a closing shot: Paçoca on the sofa, thumbs up, the follow badge popping in."""
+    W, H, fps, dur = probe(src)
+    tmp = tempfile.mkdtemp()
+    # music bed continues where the episode's loop would be; level matched to the episode's last (wordless) second
+    moff = dur % 60.0
+    tail, raw = _rms(src, dur - 0.9, 0.8), _rms(MUSIC, moff, END_SECS)
+    gain = min(0.6, max(0.03, tail / raw)) if raw > 0 else 0.11
+    endshot(variant, f'{tmp}/end.mp4', W, H, FPS, moff, gain, tmp)
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', src, '-i', f'{tmp}/end.mp4', '-filter_complex',
                     '[0:v]format=yuv420p,setsar=1[v0];[1:v]setsar=1[v1];'
                     '[0:a]aformat=sample_rates=48000:channel_layouts=stereo[a0];[1:a]anull[a1];'
@@ -185,6 +194,8 @@ if __name__ == '__main__':
         frames(a[1], int(a[2]), int(a[3]), a[4])
     elif a[0] == 'build':
         build(a[1], a[2], a[3])
+    elif a[0] == 'end':
+        endshot(a[1], a[2])
     elif a[0] == 'base':
         base_frame(int(a[1]), int(a[2]), a[3])
     elif a[0] == 'preview':
