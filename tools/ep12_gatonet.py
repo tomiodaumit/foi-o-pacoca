@@ -116,7 +116,7 @@ def scene():
     audio.append(('public/audio/plateia/sting.wav', t0 + 0.05, 0, None, 0.5))
     # Jorge's exit (user v2: "I don't like the way tio Jorge walks out, create a scene in Canva"): "Ih… derrubaram o
     # servidor." on his close-up, then on "Vou ali comprar pão" (2.38 s into the line) cut to the drawn scene of him
-    # walking out of the front door from behind, box under his arm, waving (Canva MAHeHtiM_tE → cards/exit_ep12.png)
+    # walking out of the front door from behind, box under his arm, waving, a busy Rio street outside (Canva MAHeHqMnEYA → cards/exit_ep12.png; the US-looking street MAHeHtiM_tE is _v1)
     j2 = J(2); a = t + 0.06; cut = a + 2.3
     z = 2.15; x = min(max(hx_face(j2), 540 / z), 944 - 540 / z)
     shots.append(dict(t0=t, t1=cut, set=SOFA, cam=(x, frame_y(j2, z), z), trans='dissolve', chars=[j2], talk=[line(j2, 'P12-J05', a)]))
