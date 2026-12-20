@@ -68,7 +68,7 @@ def scene():
     def edge(ch, side):
         x0, y0, x1, y1 = ch.bb; sc = ch.h / (y1 - y0); return ch.x + ((x0 if side < 0 else x1) - (x0 + x1) / 2) * sc
 
-    keys = ['TJ-M%02d' % i for i in range(1, 9)] + ['TJ-J%02d' % i for i in range(1, 9)] + ['TJ-P01', 'TJ-P02']
+    keys = ['TJ-M%02d' % i for i in range(1, 10)] + ['TJ-J%02d' % i for i in range(1, 11)] + ['TJ-P01', 'TJ-P02']
     L = {k: dur(A + k + '.wav') for k in keys}
     shots, audio = [], []
 
@@ -110,10 +110,13 @@ def scene():
     a = t + 0.2; cut = a + 2.42
     pu = P(5, 'unimpressed'); MED = (hx(pu), pu.y - pu.h * 0.58, 2.0); PCU = (hx(pu), pu.y - pu.h * 0.66, 2.6)
     shots.append(dict(t0=t, t1=cut, set=SOFA, cam=MED, trans='dissolve', push=0.05, chars=[pu], talk=[line(pu, 'TJ-P01', a)]))
-    shots.append(dict(t0=cut, t1=a + L['TJ-P01'] + 0.5, card=K + 'codigo_ep15.png', trans='cut'))
+    # the flashback card holds while we HEAR Jorge reading the code to her, flirting (v2)
+    j9 = a + L['TJ-P01'] + 0.35; audio.append((A + 'TJ-J09.wav', j9, 0, None, 1.0))
+    shots.append(dict(t0=cut, t1=j9 + L['TJ-J09'] + 0.4, card=K + 'codigo_ep15.png', trans='cut'))
     t = shots[-1]['t1']
     t = say(M(53), 'TJ-M07', t)
-    t = say(J(13), 'TJ-J07', t)
+    audio.append((X + 'sfx_ping.wav', t + 0.05, 0, None, 0.5))   # v2: the scammer's polished message vs the real Jorge's
+    t = over_card('chat_ep15_escreve.png', 'TJ-J07', t, tail=0.6)
     # M08: on Marcão, then on "mandou" cut to Neide's Pix in the group
     a = t + 0.06; cut = a + 1.45; m8 = M(50)
     shots.append(dict(t0=t, t1=cut, set=SOFA, cam=(hx_face(m8), frame_y(m8, 1.75), 1.75), trans='dissolve', chars=[m8],
@@ -122,6 +125,14 @@ def scene():
     audio.append((X + 'sfx_ping.wav', cut + 0.05, 0, None, 0.5))
     t = shots[-1]['t1']
     t = say(J(11), 'TJ-J08', t)
+    # v2 twist: the scammer made himself admin and removed the real Jorge; cut to the group on "E te removeu"
+    a = t + 0.06; cut = a + 3.6; m9 = M(53)
+    shots.append(dict(t0=t, t1=cut, set=SOFA, cam=(hx_face(m9), frame_y(m9, 1.75), 1.75), trans='dissolve', chars=[m9],
+                      talk=[line(m9, 'TJ-M09', a)]))
+    shots.append(dict(t0=cut, t1=a + L['TJ-M09'] + 0.9, card=K + 'chat_ep15_removido.png', trans='cut'))
+    audio.append((X + 'sfx_ping.wav', cut + 0.05, 0, None, 0.5))
+    t = shots[-1]['t1']
+    t = say(J(13), 'TJ-J10', t)
     # Paçoca to the viewer; on "Eu?" (~5.0 s into P02) cut to him in 2027 glasses + flower lei, held
     a = t + 0.2; eu = a + 4.95
     p6 = P(6, 'smug')

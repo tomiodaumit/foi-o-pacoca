@@ -1,5 +1,5 @@
 """Posting nº 15 "Tio Jorge no Grupo" (New Year's Eve, 2026-12-20): cut the one-take-per-character ElevenLabs takes
-(flow Vqk6oaJk1fe7gpU1sCh2, 590 credits) into one wav per line. Keys TJ-*. Each cut ends 0.15 s after its last word,
+(flow Vqk6oaJk1fe7gpU1sCh2, 590 + 108 credits) into one wav per line. Keys TJ-*. Each cut ends 0.15 s after its last word,
 but never closer than 0.1 s to the next word of the take.
 Voices: Jorge 9fx5ISJzAHjYq5OapCRc, Marcão arl1SFcQOI9Y2XIT6S8i, Paçoca rNNT4bjZrU5AEFnkWCUO (0.4 / 0.75).
 Takes in /home/claude/takes_ep15/<J|M|P>.mp3."""
@@ -25,6 +25,10 @@ CUTS = [
     ('TJ-M08', 'M', 22.72, 26.08, None, 'Jorge... a Neide mandou. Mil e quinhentos.'),
     ('TJ-J08', 'J', 29.024, 33.36, None, 'Puta que pariu! A Neide nunca me emprestou nem um isqueiro!'),
     ('TJ-P02', 'P', 9.60, 21.04, None, 'Réveillon nessa família: o golpista ganhou um Pix, e a Neide ganhou uma lição! Eu? Eu vou de branco. Pedindo pra dois mil e vinte e sete só uma coisa: menos WhatsApp nessa casa!'),
+    # v2 additions (user 2026-12-20: "1 + 3 + 4"); TJ-J09 is then pause-trimmed + atempo 1.2 by hand (heard off screen, no lip sync), takes J2.mp3 / M2.mp3 (108 credits)
+    ('TJ-J09', 'J2', 0.24, 7.84, 8.949, 'Um... dois... três... quatro... cinco... seis. Quer que eu repita, gatinha?'),
+    ('TJ-M09', 'M2', 0.00, 4.64, None, 'Jorge... o golpista virou administrador do grupo. E te removeu.'),
+    ('TJ-J10', 'J2', 8.949, 11.76, None, 'Me tiraram do grupo da minha própria família?!'),
 ]
 BLEEPS = [('TJ-M06', 0.0, 0.55), ('TJ-J08', 0.0, 1.42)]   # "Caralho", "Puta que pariu": from the word timestamps
 if __name__ == '__main__':
