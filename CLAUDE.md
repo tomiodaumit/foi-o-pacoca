@@ -38,3 +38,6 @@ Canva IDs, per-episode notes), `claude/handoff-pacoca.md`, `claude/Formato do Ep
 
 ## Not in git
 `out/` renders and the generated puppet frames (`public/kit2/talk_*`, `public/kit3/*_head_*`, `*_mouth_*`).
+
+## Archived episodes (kept for later, not scheduled)
+- "Camisa da Sorte" (was posting nº 14, archived by the user 2026-12-20: "doesn't really pull me in"). Video out/arquivo/, scene tools/ep14_camisa.py, voices P14-*, art in public/kit3/src (*_camisa.png, scene_lama.png). Can be revived with a new posting number.
