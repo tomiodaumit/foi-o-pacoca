@@ -172,8 +172,9 @@ def run(scene, out_path):
         t = i / FPS
         k = max(j for j, s in enumerate(shots) if s['t0'] <= t)
         fr = render_shot(shots[k], t, set_img)
-        if k > 0 and shots[k].get('trans') == 'dissolve' and t - shots[k]['t0'] < 0.2:
-            prev = render_shot(shots[k - 1], t, set_img); u = (t - shots[k]['t0']) / 0.2
+        dd = shots[k].get('dis', 0.2)       # dissolve length; a shot may ask for a longer one (key 'dis', seconds)
+        if k > 0 and shots[k].get('trans') == 'dissolve' and t - shots[k]['t0'] < dd:
+            prev = render_shot(shots[k - 1], t, set_img); u = (t - shots[k]['t0']) / dd
             fr = cv2.addWeighted(prev, 1 - u, fr, u, 0)
         vf = scene.get('vfade', 0)            # fade the picture to black over the last vfade seconds
         if vf and t > T - vf:

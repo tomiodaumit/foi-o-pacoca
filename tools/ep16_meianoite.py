@@ -100,13 +100,9 @@ def scene():
     # v2 (user: "Bia should be holding her phone the entire time"; Davi holds it when he says it's typing): Bia in the
     # phone-in-hand sheet until she hands it over after Paçoca's confession; from then on Davi holds it.
     t = say(B(22), 'MM-B01', 0.0, gap=0.1, trans=None, push=0.16)
-    # v3 (user: "the transition from the first scene Bia to Davi is abrupt"): a wide of the room where Davi shuffles in
-    # from the right while Bia stares at her phone, then his close-up
-    dw = D(20, 1060)
-    shots.append(dict(t0=t, t1=t + 1.5, set=SOFA, cam=(472, 1680 - 839 / 1.05, 1.05), trans='dissolve',
-                      chars=[B(22), dw], walk={1: -370}))
-    t = shots[-1]['t1']
-    t = say(D(20), 'MM-D01', t, gap=0.0)
+    # v4 (user: v3's walk-in wide was worse; "use the fade like you do with the rest"): v2's cut, but a longer, softer
+    # dissolve (0.6 s instead of 0.2) and a short breath before Davi speaks
+    t = say(D(20), 'MM-D01', t, gap=0.45, dis=0.6)
     t = say(B(23), 'MM-B02', t)
     t = say(D(21), 'MM-D02', t)
     t = say_then_card(B(11), 'MM-B03', t, 1.35, 'msg_mm.png')                 # on "Olha o que eu escrevi:" → her message
