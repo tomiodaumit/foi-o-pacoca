@@ -7,7 +7,7 @@ import json, subprocess
 T = '/home/claude/takes_ep16b/'
 # key, take, first-word start, last-word end, next word's start in the take (None = end of take), text
 CUTS = [
-    ('MM-B01', 'B', 0.00, 1.76, 2.56, 'Não. Não. NÃO!'),
+    ('MM-B01', 'B', 0.00, 2.30, 2.56, 'Não. Não. NÃO!'),
     ('MM-D01', 'D', 0.16, 4.32, 4.88, 'Bia, é primeiro de janeiro. Por que você tá gritando?'),
     ('MM-B02', 'B', 2.56, 6.507, 7.20, 'Eu mandei mensagem pro Rodrigo. À meia-noite.'),
     ('MM-D02', 'D', 4.88, 7.72, 8.16, 'O Rodrigo do Uber? O da tarifa dinâmica?'),
@@ -25,6 +25,8 @@ CUTS = [
     ('MM-B08', 'B', 27.12, 29.76, None, 'Ele... apagou meu número?!'),
     ('MM-P02', 'P', 8.608, 18.08, None, 'Ano novo, vida nova: o Rodrigo já seguiu em frente. A Bia vai precisar do ano inteiro! Eu? Minha resolução é dormir longe de quem tem celular!'),
 ]
+# MM-B01: ElevenLabs put the last "NÃO!" ending at 1.76 s, but the shout really runs to ~2.32 s (read off the take's loudness):
+# the v1–v4 cut ended mid-word (user: "Bia's last 'não' was cut off"). Check every clip's last 80 ms is quiet.
 BLEEPS = [('MM-B05', 0.0, 1.24), ('MM-D05', 0.0, 1.08)]   # "Puta que pariu", "Caralho": from the word timestamps
 if __name__ == '__main__':
     texts = json.load(open('src/text_pacoca.json'))
