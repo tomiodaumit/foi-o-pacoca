@@ -40,10 +40,12 @@ def W(c, pose, e, x, y, H, ref, ref_e, **kw):
 def scene():
     BX, DX, PX = 250, 690, 470          # Bia sitting on the left cushion, Davi standing right, Paçoca on the middle cushion
     SOFA = S + 'set_sofa_xmas.png'
-    BE = {10: 'shocked', 11: 'shocked', 12: 'angry', 13: 'shocked'}
-    DE = {20: 'hungover', 21: 'innocent', 22: 'innocent', 23: 'shocked'}
-    B = lambda p, x=BX: W('bia2w', p, BE[p], x, 1500, 800, 13, BE[13], shadow=(250, 22))
-    D = lambda p, x=DX: W('davi2w', p, DE[p], x, 1640, 900, 23, DE[23], shadow=(250, 24))
+    BE = {10: 'shocked', 11: 'shocked', 12: 'angry', 13: 'shocked', 20: 'shocked', 21: 'angry', 22: 'shocked', 23: 'shocked'}
+    DE = {20: 'hungover', 21: 'innocent', 22: 'innocent', 23: 'shocked', 30: 'shocked', 31: 'shocked', 32: 'innocent', 33: 'innocent'}
+    B = lambda p, x=BX: (W('bia2w', p, BE[p], x, 1500, 800, 23, BE[23], shadow=(250, 22)) if p >= 20   # v2 sheet: phone always in hand
+                         else W('bia2w', p, BE[p], x, 1500, 800, 13, BE[13], shadow=(250, 22)))
+    D = lambda p, x=DX: (W('davi2w', p, DE[p], x, 1640, 900, 32, DE[32], shadow=(250, 24)) if p >= 30   # v2 sheet: holding Bia's phone
+                         else W('davi2w', p, DE[p], x, 1640, 900, 23, DE[23], shadow=(250, 24)))
     P = lambda pose, e, x=PX: fit('pac', pose, e, x, 1203, 350, 0, shadow=(240, 26), blink='blink')
 
     def hx(ch):
@@ -87,7 +89,7 @@ def scene():
         a = t + gap; audio.append((A + key + '.wav', a, 0, None, 1.0))
         shots.append(dict(t0=t, t1=a + L[key] + tail, card=K + name, trans=trans)); return shots[-1]['t1']
 
-    def say_then_card(ch, key, t, cut_after, name, z=1.75, gap=0.06, tail=0.4, ping=False):
+    def say_then_card(ch, key, t, cut_after, name, z=1.75, gap=0.06, tail=0.4, ping=False):   # cut to a phone close-up mid-line
         a = t + gap; cut = a + cut_after
         shots.append(dict(t0=t, t1=cut, set=SOFA, cam=(hx_face(ch), frame_y(ch, z), z), trans='dissolve', chars=[ch],
                           talk=[line(ch, key, a)]))
@@ -95,20 +97,20 @@ def scene():
         if ping: audio.append((X + 'sfx_ping.wav', cut + 0.05, 0, None, 0.5))
         return shots[-1]['t1']
 
-    t = say(B(13), 'MM-B01', 0.0, gap=0.1, trans=None, push=0.16)
+    # v2 (user: "Bia should be holding her phone the entire time"; Davi holds it when he says it's typing): Bia in the
+    # phone-in-hand sheet until she hands it over after Paçoca's confession; from then on Davi holds it.
+    t = say(B(22), 'MM-B01', 0.0, gap=0.1, trans=None, push=0.16)
     t = say(D(20), 'MM-D01', t)
-    t = say(B(11), 'MM-B02', t)
+    t = say(B(23), 'MM-B02', t)
     t = say(D(21), 'MM-D02', t)
     t = say_then_card(B(11), 'MM-B03', t, 1.35, 'msg_mm.png')                 # on "Olha o que eu escrevi:" → her message
     t = over_card('msg_mm.png', 'MM-D03', t, trans='cut')                     # "você tá vesga nessa foto" over the selfie
-    t = say_then_card(B(11), 'MM-B04', t, 1.3, 'apagar_mm.png')               # "Apagar para mim?!" → the delete menu
+    t = say_then_card(B(20), 'MM-B04', t, 1.3, 'apagar_mm.png')               # "Apagar para mim?!" → the delete menu
     t = say(D(21), 'MM-D04', t)
-    t = say(B(13), 'MM-B05', t)
-    audio.append((X + 'sfx_typing.wav', t + 0.05, 0, None, 0.35))
-    t = over_card('digitando_mm.png', 'MM-D05', t)
-    # B06 "Foi o Paçoca!": ONE pulled-back shot, Bia pointing DOWN from the sofa, finger short of Paçoca on the floor
+    t = say(B(22), 'MM-B05', t)
+    # B06 "Foi o Paçoca!": ONE pulled-back shot, Bia pointing DOWN from the sofa (phone on her knee), finger short of Paçoca
     Pr = fit('pac', 0, 'unimpressed', 190, 1640, 350, 0, shadow=(240, 26), blink='blink')
-    Bp = B(12, 560); Bp = B(12, 560 + (edge(Pr, +1) + 15 - edge(Bp, -1)))
+    Bp = B(21, 560); Bp = B(21, 560 + (edge(Pr, +1) + 15 - edge(Bp, -1)))
     zb = 1.2; cxb = min(max((hx(Pr) + hx_face(Bp)) / 2, 540 / zb), 944 - 540 / zb)
     a = t + 0.06
     shots.append(dict(t0=t, t1=a + L['MM-B06'] + 0.5, set=SOFA, cam=(cxb, 1680 - 839 / zb, zb),
@@ -120,10 +122,12 @@ def scene():
     shots.append(dict(t0=t, t1=cut, set=SOFA, cam=MED, trans='dissolve', push=0.05, chars=[pu], talk=[line(pu, 'MM-P01', a)]))
     shots.append(dict(t0=cut, t1=a + L['MM-P01'] + 0.5, card=K + 'selfie_mm.png', trans='cut', push=0.06))
     t = shots[-1]['t1']
-    t = say(D(23), 'MM-D06', t)
-    t = say(B(13), 'MM-B07', t)
-    audio.append((X + 'sfx_ping.wav', t + 0.05, 0, None, 0.5))
-    t = over_card('quem_mm.png', 'MM-D07', t, gap=0.5, tail=0.8)               # the reply lands, Davi reads it out
+    # now Davi has her phone: "Caralho... ele tá digitando" on him reading it, then the "digitando..." screen
+    audio.append((X + 'sfx_typing.wav', t + 0.05, 0, None, 0.35))
+    t = say_then_card(D(30), 'MM-D05', t, 1.15, 'digitando_mm.png', tail=0.5)
+    t = say(D(30), 'MM-D06', t)
+    t = say(B(13), 'MM-B07', t)                                               # she gave him the phone: hands on her cheeks
+    t = say_then_card(D(31), 'MM-D07', t, 0.3, 'quem_mm.png', gap=0.4, tail=0.8, ping=True)   # "Quem é?" showing the screen
     t = say(B(13), 'MM-B08', t, tail=0.4)
     # Paçoca to the viewer; on "Eu?" (~5.6 s into P02) cut to him in his bed with the sleep mask, held
     a = t + 0.2; eu = a + 5.6
