@@ -41,3 +41,4 @@ Canva IDs, per-episode notes), `claude/handoff-pacoca.md`, `claude/Formato do Ep
 
 ## Archived episodes (kept for later, not scheduled)
 - "Camisa da Sorte" (was posting nº 14, archived by the user 2026-12-20: "doesn't really pull me in"). Video out/arquivo/, scene tools/ep14_camisa.py, voices P14-*, art in public/kit3/src (*_camisa.png, scene_lama.png). Can be revived with a new posting number.
+- "Pote de Sorvete" (was posting nº 16, set aside by the user 2026-12-21: "not very funny", characters too big for the kitchen set: feet must go back to ~y 1100, h ~740). Video out/arquivo/, scene tools/ep16_sorvete.py, voices PS-*, art mae_sorvete / davi_ressaca / pacoca_sorvete / scene_davi_freezer / scene_pote_feijao. Unused fix idea: the stain on Davi's shirt + the swap twist (ice cream went into the bean pot, Marcão eats it at lunch: "o feijão hoje tá docinho").
