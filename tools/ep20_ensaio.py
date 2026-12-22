@@ -4,8 +4,8 @@ Cast (WHOLE Canva drawings, only the mouth moves): Marcão with the surdo 'marca
 83 hands on head (MAHedgqFXpA); Jorge 'jorgew' 20 tamborim, 21 shrug, 22 sneaking out, 23 hand on neck (MAHedmY6gRA);
 Cláudia in nightgown + rollers 'maew' 70 hips, 71 phone, 72 point, 73 crossed (MAHedq9uKVs); Paçoca puppet 'pac'; ending =
 Paçoca in a Carnaval collar + feather headdress, TALKING (MAHedp1CtEQ → talk_pac3f20_carnaval_<V>, smile painted out, puppet
-mouths placed in code). Cards tools/cards_ep20.py (grupo_eb; flashback ensaio_eb = MAHedr7fg0I). sfx_surdo.wav = surdo +
-tamborim groove synthesized in code. Set: set_sofa.png. Voices flow F58ViWd49fkS55mjVdKQ, tools/split_takes_ep20.py (EB-*).
+mouths placed in code). Cards tools/cards_ep20.py (grupo_eb; flashback ensaio_eb = MAHedr7fg0I). music = an original ElevenLabs samba-enredo
+bateria (flow F58ViWd49fkS55mjVdKQ, 450 credits) → music_samba.wav / music_samba_loop.wav, reused for the Carnaval episodes. Set: set_sofa.png. Voices flow F58ViWd49fkS55mjVdKQ, tools/split_takes_ep20.py (EB-*).
 render: PYTHONPATH=tools python3 tools/scene.py ep20_ensaio "out/Foi o Pacoca 20 Ensaio do Bloco v1 raw.mp4" """
 import subprocess
 from scene import Char, fit, img
@@ -95,11 +95,11 @@ def scene():
         shots.append(dict(t0=cut, t1=a + L[key] + tail, card=K + name, trans='cut'))
         return shots[-1]['t1']
 
-    audio.append((X + 'sfx_surdo.wav', 0.0, 0, None, 0.35))                      # the rehearsal groove under the first two lines
-    audio.append((X + 'sfx_surdo.wav', 4.0, 0, None, 0.3))
+    mk = {}                                                                      # music marks: the samba is loud while they play
     t = say(M(80), 'EB-M01', 0.0, gap=0.25, trans=None, push=0.16, z=1.6)
     t = say(J(20), 'EB-J01', t, z=1.45)
     audio.append((X + 'sfx_whistle.wav', t - 0.6, 0, None, 0.25))
+    mk['stop'] = t
     t = say(C(70), 'EB-C01', t, gap=0.15)
     t = say(M(81), 'EB-M02', t)
     t = say(C(73), 'EB-C02', t)
@@ -125,7 +125,7 @@ def scene():
     pu = P(5, 'unimpressed'); MED = (hx(pu), pu.y - pu.h * 0.58, 2.0); PCU = (hx(pu), pu.y - pu.h * 0.66, 2.6)
     shots.append(dict(t0=t, t1=cut, set=SOFA, cam=MED, trans='dissolve', push=0.05, chars=[pu], talk=[line(pu, 'EB-P01', a)]))
     shots.append(dict(t0=cut, t1=a + L['EB-P01'] + 0.5, card=K + 'ensaio_eb.png', trans='cut', push=0.06))
-    audio.append((X + 'sfx_surdo.wav', cut, 0, min(4.0, a + L['EB-P01'] + 0.5 - cut), 0.18))
+    mk['fb0'], mk['fb1'] = cut, a + L['EB-P01'] + 0.5
     t = shots[-1]['t1']
     t = say(C(72), 'EB-C06', t)
     t = say(M(83), 'EB-M05', t)
@@ -140,9 +140,16 @@ def scene():
     shots.append(dict(t0=eu, t1=a + L['EB-P02'] + 2.0, set=SOFA, cam=(472, 1155, 1.6), trans='cut', push=0.05, chars=[pc],
                       talk=[(pc, 'EB-P02', a, 0.0, L['EB-P02'])]))
     audio.append((X + 'sfx_partyhorn.wav', eu + 0.1, 0, None, 0.25))
+    mk['end0'] = eu
     t = shots[-1]['t1']
 
-    audio.append(('public/audio/music/music_pacoca.wav', 0, 0, None, 0.12, f'aloop=loop=1:size={60 * 44100},atrim=0:{t:.2f}'))
+    # samba bed (ElevenLabs music, 450 credits, music_samba.wav → seamless loop music_samba_loop.wav): one continuous track,
+    # loud while they play (opening, flashback, costume ending) and down under the dialogue, 0.3 s crossfades between levels
+    SAMBA = 'public/audio/music/music_samba_loop.wav'; XF = 0.3
+    for s0, s1, g in [(0, mk['stop'], 0.34), (mk['stop'], mk['fb0'], 0.09), (mk['fb0'], mk['fb1'], 0.22),
+                      (mk['fb1'], mk['end0'], 0.09), (mk['end0'], t, 0.26)]:
+        a0 = max(0.0, s0 - XF / 2); d = s1 + XF / 2 - a0
+        audio.append((SAMBA, a0, a0, a0 + d, g, f'afade=t=in:d={XF},afade=t=out:st={d - XF:.3f}:d={XF}'))
     amb = 'public/audio/amb/amb_living.wav'; la = dur(amb)
     for sh in shots:
         if 'card' in sh: continue
