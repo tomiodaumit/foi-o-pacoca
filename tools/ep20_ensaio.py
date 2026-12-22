@@ -44,7 +44,7 @@ def scene():
     JE = {20: 'smug', 21: 'innocent', 22: 'sly', 23: 'worried'}
     CE = {70: 'angry', 71: 'suspicious', 72: 'angry', 73: 'angry'}
     M = lambda p, x=MX: W('marcaow', p, ME[p], x, 1640, 840, 81, ME[81], shadow=(250, 24))
-    J = lambda p, x=JX: W('jorgew', p, JE[p], x, 1640, 850, 21, JE[21], shadow=(250, 24))
+    J = lambda p, x=JX, **k: W('jorgew', p, JE[p], x, 1640, 850, 21, JE[21], shadow=(250, 24), **k)
     C = lambda p, x=CX: W('maew', p, CE[p], x, 1640, 880, 70, CE[70], shadow=(250, 24))
     P = lambda pose, e, x=PX: fit('pac', pose, e, x, 1203, 350, 0, shadow=(240, 26), blink='blink')
 
@@ -108,7 +108,7 @@ def scene():
     t = card('grupo_eb.png', t, 2.0)                                          # the building's group chat
     t = say(C(71), 'EB-C03', t)
     t = say(M(83), 'EB-M03', t)
-    t = say(J(22), 'EB-J03', t, z=1.45)                                               # sneaking out "comprar pão"
+    t = say(J(22, flip=True), 'EB-J03', t, z=1.45)                                    # sneaking out "comprar pão": mirrored, so he walks OUT to the left edge, thumb back at the room
     audio.append((X + 'sfx_door.wav', t - 0.1, 0, None, 0.5))
     t = say(C(72), 'EB-C04', t, gap=0.3)
     t = say(C(70), 'EB-C05', t)
