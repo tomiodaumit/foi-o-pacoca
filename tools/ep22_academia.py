@@ -134,13 +134,12 @@ def scene():
     t = say(C(82), 'AD-C08', t, gap=0.45)
     t = say(C(81), 'AD-C09', t, gap=0.3)
     t = say(D(73), 'AD-D09', t)
-    # Paçoca: a beat on him, smug, then cut on "Eu?" to him lying with the pastel, talking, held 2 s
-    p6 = P(6, 'smug')
-    shots.append(dict(t0=t, t1=t + 0.7, set=SOFA, cam=PCU, trans='dissolve', push=0.05, chars=[p6]))
-    t += 0.7; a = t + 0.05
+    # Paçoca's last line straight on the drawing of him lying with the pastel, talking, held 2 s
+    # (v4, user: the silent arms-crossed Paçoca shot before it was removed)
+    a = t + 0.2
     pc = Char('pac', 22, 'pastel', 472, 1680, 1680)
     audio.append((A + 'AD-P02.wav', a, 0, None, 1.0))
-    shots.append(dict(t0=t, t1=a + L['AD-P02'] + 2.0, set=SOFA, cam=(472, 990, 1.25), trans='cut', push=0.05, chars=[pc],
+    shots.append(dict(t0=t, t1=a + L['AD-P02'] + 2.0, set=SOFA, cam=(472, 990, 1.25), trans='dissolve', push=0.05, chars=[pc],
                       talk=[(pc, 'AD-P02', a, 0.0, L['AD-P02'])]))
     t = shots[-1]['t1']
 
