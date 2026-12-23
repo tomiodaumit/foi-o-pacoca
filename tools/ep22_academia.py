@@ -93,8 +93,14 @@ def scene():
         return shots[-1]['t1']
 
     # Davi walks in mid-selfie (slow push, no snap); shutter click on the selfie
-    t = say(D(70), 'AD-D01', 0.0, gap=0.1, trans=None, push=0.16, z=1.5)
-    audio.append((X + 'sfx_shutter.wav', 2.2, 0, None, 0.5))
+    # on "Olha o shape, mãe!" (1.55 s into D01) cut to the post he just made: him eating a pastel under the PASTEL sign
+    a = 0.1; cut = a + 1.55
+    d0 = D(70)
+    shots.append(dict(t0=0.0, t1=cut, set=SOFA, cam=(hx_face(d0), frame_y(d0, 1.5), 1.5), trans=None, push=0.16, chars=[d0],
+                      talk=[line(d0, 'AD-D01', a)]))
+    shots.append(dict(t0=cut, t1=a + L['AD-D01'] + 0.6, card=K + 'selfie_ad.png', trans='cut', push=0.06))
+    audio.append((X + 'sfx_shutter.wav', 1.25, 0, None, 0.5))
+    t = shots[-1]['t1']
     t = say(C(81), 'AD-C01', t)
     t = say(D(71), 'AD-D02', t)
     t = say(C(83), 'AD-C02', t)

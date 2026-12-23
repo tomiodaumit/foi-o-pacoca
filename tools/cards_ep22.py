@@ -1,11 +1,12 @@
 """Posting nº 22 "A Academia do Davi": close-up drawn in code (made-up bank, no real brands).
+selfie_ad   Davi's "gym" post on his phone: the photo is him eating a pastel at the pastelaria (crop of the flashback)
 fatura_ad   Cláudia's credit-card bill: ACADEMIA SHAPE TOTAL R$ 149,00 vs PASTELARIA DO CHINA (23x) R$ 312,00
 + flashback scene_pastelaria.png → cards/pastelaria_ad.png
 usage: python3 tools/cards_ep22.py"""
 import cairocffi as cairo, sys
 c8 = type(sys)('c8'); _argv = sys.argv; sys.argv = ['x']
 exec(open('tools/cards_ep8.py').read().split("\nfor name, f in")[0], c8.__dict__); sys.argv = _argv
-W, H, rrect, text = c8.W, c8.H, c8.rrect, c8.text
+W, H, rrect, text, backdrop, phone = c8.W, c8.H, c8.rrect, c8.text, c8.backdrop, c8.phone
 INK = (0.12, 0.12, 0.14)
 
 
@@ -47,7 +48,31 @@ def fatura():
     return s
 
 
+def selfie():
+    from PIL import Image as _I
+    _I.open('public/kit3/src/scene_pastelaria.png').convert('RGB').crop((0, 120, 760, 880)).resize((760, 760)).save('/tmp/selfie_ad.png')
+    ph = cairo.ImageSurface.create_from_png('/tmp/selfie_ad.png')
+    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); c = cairo.Context(s); backdrop(c)
+    PX, PY, PW_, PH_ = phone(c, (1, 1, 1))
+    c.rectangle(PX, PY, PW_, 170); c.set_source_rgb(0.98, 0.98, 0.98); c.fill()
+    text(c, 'Fotos', PX + 50, PY + 115, 56, INK, True)
+    c.arc(PX + 85, PY + 250, 45, 0, 6.3); c.set_source_rgb(0.95, 0.6, 0.2); c.fill()
+    text(c, 'davi.shape', PX + 150, PY + 266, 42, INK, True)
+    c.save(); c.translate(PX + (PW_ - 760) / 2, PY + 320); c.set_source_surface(ph, 0, 0); c.paint(); c.restore()
+    y = PY + 320 + 760 + 80
+    c.set_source_rgb(0.9, 0.15, 0.25)                                   # a heart, then the likes
+    x, r = PX + 70, 22
+    c.move_to(x, y + r * 0.9); c.curve_to(x - r * 1.6, y - r * 0.2, x - r * 0.6, y - r * 1.3, x, y - r * 0.35)
+    c.curve_to(x + r * 0.6, y - r * 1.3, x + r * 1.6, y - r * 0.2, x, y + r * 0.9); c.fill()
+    text(c, '3 curtidas', PX + 120, y + 14, 38, INK, True)
+    text(c, 'Dia 30 de academia. Foco total!', PX + 50, y + 95, 38, INK, True)
+    text(c, '#shapeseco #dieta #nopainnogain', PX + 50, y + 160, 40, (0.15, 0.35, 0.7))
+    text(c, 'Há 5 minutos', PX + 50, y + 225, 32, (0.5, 0.5, 0.5))
+    c.restore(); return s
+
+
+selfie().write_to_png('public/kit3/cards/selfie_ad.png')
 fatura().write_to_png('public/kit3/cards/fatura_ad.png')
 from PIL import Image
 Image.open('public/kit3/src/scene_pastelaria.png').convert('RGB').resize((W, H)).save('public/kit3/cards/pastelaria_ad.png')
-print('wrote fatura_ad, pastelaria_ad')
+print('wrote selfie_ad, fatura_ad, pastelaria_ad')
