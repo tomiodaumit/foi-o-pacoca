@@ -1,7 +1,8 @@
 """Posting nº 24 "Volta ao Trabalho" (09/01, 2026-12-26). Adults only, 2 bleeps (Bia "Puta que pariu", "Porra"),
 NO follow closing shot.
 Cast (WHOLE Canva drawings, only the mouth moves): Bia in a swimsuit + sarong on her beach chair 'bia2w' 40 sick, 41 cover,
-42 cheeks, 43 point down (MAHeqONZqGo → bia_laje.png, noses by hand); Davi vacation 'davi2w' 50–53 (nº 19); Paçoca puppet
+42 cheeks, 43 point down (MAHeqONZqGo → bia_laje.png, noses by hand); Davi in a white tank top + navy board shorts 'davi2w' 80 selfie, 81 flex, 82 point down, 83 neck
+(v3: MAHe-kzTZFs = recolour of the nº 22 gym sheet, split like it; his nº 19 sheet put the mouth on the moustache); Paçoca puppet
 'pac'; ending = Paçoca on a towel in sunglasses, TALKING (MAHeqImdx38 → tools/end_mouths.py → talk_pac3f24_toalha_<V>).
 Cards tools/cards_ep24.py (chat1_vt, grid_vt, chat2_vt; flashback protetor_vt = MAHeqKATaSE). Set: set_laje.png.
 Voices flow dWKUuSBpjARNFWwpNU9j, tools/split_takes_ep24.py (VT-*).
@@ -43,9 +44,9 @@ def scene():
     BX, DX, PX = 260, 690, 470
     SOFA = S + 'set_laje.png'
     BE = {40: 'sad', 41: 'annoyed', 42: 'shocked', 43: 'innocent'}
-    DE = {50: 'smug', 51: 'innocent', 52: 'innocent', 53: 'worried'}
+    DE = {80: 'smug', 81: 'smug', 82: 'innocent', 83: 'worried'}
     B = lambda p, x=BX: W('bia2w', p, BE[p], x, 1640, 740, 41, BE[41], shadow=(250, 24))
-    D = lambda p, x=DX: W('davi2w', p, DE[p], x, 1640, 900, 52, DE[52], shadow=(250, 24))
+    D = lambda p, x=DX: W('davi2w', p, DE[p], x, 1640, 900, 82, DE[82], shadow=(250, 24))
     P = lambda pose, e, x=PX: fit('pac', pose, e, x, 1600, 380, 0, shadow=(240, 26), blink='blink')
 
     def hx(ch):
@@ -100,17 +101,17 @@ def scene():
 
     # Bia on her beach chair, fake-sick voice into the phone (slow push, no snap)
     t = say(B(40), 'VT-B01', 0.0, gap=0.1, trans=None, push=0.16, z=1.5)
-    t = say(D(50), 'VT-D01', t)
+    t = say(D(81), 'VT-D01', t)
     t = say(B(41), 'VT-B02', t)
     t = say(B(40), 'VT-B03', t, gap=0.2)
-    t = say(D(50), 'VT-D02', t)
+    t = say(D(81), 'VT-D02', t)
     t = say(B(41), 'VT-B04', t)
     t = card('chat1_vt.png', t, 2.1, 'sfx_ping.wav')
     t = say(B(41), 'VT-B05', t)
-    t = say(D(53), 'VT-D03', t)
+    t = say(D(83), 'VT-D03', t)
     t = card('grid_vt.png', t, 2.2)
     t = say(B(42), 'VT-B06', t)
-    t = say(D(51), 'VT-D04', t)
+    t = say(D(81), 'VT-D04', t)
     # B07 "Foi o Paçoca!": ONE pulled-back shot, Bia on her chair pointing DOWN, finger short of Paçoca on the floor
     Pr = fit('pac', 0, 'unimpressed', 190, 1640, 350, 0, shadow=(240, 26), blink='blink')
     Bp = B(43, 600); Bp = B(43, 600 + (edge(Pr, +1) + 15 - edge(Bp, -1)))
@@ -126,9 +127,9 @@ def scene():
     shots.append(dict(t0=cut, t1=a + L['VT-P01'] + 0.5, card=K + 'protetor_vt.png', trans='cut', push=0.08))
     t = shots[-1]['t1']
     t = say(B(42), 'VT-B08', t)
-    t = say(D(50), 'VT-D05', t)
+    t = say(D(81), 'VT-D05', t)
     t = say(B(40), 'VT-B09', t)
-    t = say(D(50), 'VT-D06', t)
+    t = say(D(80), 'VT-D06', t)
     t = say(B(42), 'VT-B10', t, gap=0.15)
     t = card('chat2_vt.png', t, 2.8, 'sfx_ping.wav')
     # Paçoca's last line on the drawing of him on the towel in sunglasses, talking, held 2 s
