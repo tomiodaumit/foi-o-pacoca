@@ -98,7 +98,7 @@ def scene():
     t = say(N(50), 'NN-N02', t)
     t = say(C(91), 'NN-C02', t)
     t = say(N(53), 'NN-N03', t)
-    t = say(C(93), 'NN-C03', t)
+    t = say(C(91), 'NN-C03', t)
     t = say(N(51), 'NN-N04', t, gap=0.15)
     t = say(C(91), 'NN-C04', t)
     # N05 "Foi o Paçoca!": ONE pulled-back shot, Neide on the sofa pointing DOWN-LEFT at Paçoca on the floor, finger short of him
@@ -115,12 +115,12 @@ def scene():
     shots.append(dict(t0=t, t1=cut, set=SOFA, cam=MED, trans='dissolve', push=0.05, chars=[pu], talk=[line(pu, 'NN-P01', a)]))
     shots.append(dict(t0=cut, t1=a + L['NN-P01'] + 0.5, card=K + 'valdir_nn.png', trans='cut', push=0.08))
     t = shots[-1]['t1']
-    t = say(C(93), 'NN-C05', t)
+    t = say(C(91), 'NN-C05', t)
     t = say(N(53), 'NN-N06', t)
     t = say(C(90), 'NN-C06', t, gap=0.2)
     t = card('pix_nn.png', t, 3.8, 'sfx_ping.wav')
     t = say(N(53), 'NN-N07', t)
-    t = say(C(93), 'NN-C07', t)
+    t = say(C(91), 'NN-C07', t)
     t = say(N(50), 'NN-N08', t, gap=0.2)
     t = say(C(92), 'NN-C08', t, gap=0.2)
     # Paçoca's last line on the drawing of him on the sofa hugging Valdir's loafer, talking, held 2 s
