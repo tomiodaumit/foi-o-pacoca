@@ -44,9 +44,10 @@ def scene():
     BX, DX, PX = 260, 690, 470
     SOFA = S + 'set_laje.png'
     BE = {40: 'sad', 41: 'annoyed', 42: 'shocked', 43: 'innocent'}
-    DE = {80: 'smug', 81: 'smug', 82: 'innocent', 83: 'worried'}
+    DE = {80: 'smug', 81: 'smug', 82: 'innocent', 83: 'worried', 90: 'smug', 91: 'smug', 92: 'innocent', 93: 'smug'}
     B = lambda p, x=BX: W('bia2w', p, BE[p], x, 1640, 740, 41, BE[41], shadow=(250, 24))
-    D = lambda p, x=DX: W('davi2w', p, DE[p], x, 1640, 900, 82, DE[82], shadow=(250, 24))
+    D = lambda p, x=DX: (W('davi2w', p, DE[p], x, 1640, 900, 92, DE[92], shadow=(250, 24)) if p >= 90 else
+                         W('davi2w', p, DE[p], x, 1640, 900, 82, DE[82], shadow=(250, 24)))
     P = lambda pose, e, x=PX: fit('pac', pose, e, x, 1600, 380, 0, shadow=(240, 26), blink='blink')
 
     def hx(ch):
@@ -101,17 +102,17 @@ def scene():
 
     # Bia on her beach chair, fake-sick voice into the phone (slow push, no snap)
     t = say(B(40), 'VT-B01', 0.0, gap=0.1, trans=None, push=0.16, z=1.5)
-    t = say(D(81), 'VT-D01', t)
+    t = say(D(90), 'VT-D01', t)
     t = say(B(41), 'VT-B02', t)
     t = say(B(40), 'VT-B03', t, gap=0.2)
-    t = say(D(81), 'VT-D02', t)
+    t = say(D(91), 'VT-D02', t)
     t = say(B(41), 'VT-B04', t)
     t = card('chat1_vt.png', t, 2.1, 'sfx_ping.wav')
     t = say(B(41), 'VT-B05', t)
     t = say(D(83), 'VT-D03', t)
     t = card('grid_vt.png', t, 2.2)
     t = say(B(42), 'VT-B06', t)
-    t = say(D(81), 'VT-D04', t)
+    t = say(D(91), 'VT-D04', t)
     # B07 "Foi o Paçoca!": ONE pulled-back shot, Bia on her chair pointing DOWN, finger short of Paçoca on the floor
     Pr = fit('pac', 0, 'unimpressed', 190, 1640, 350, 0, shadow=(240, 26), blink='blink')
     Bp = B(43, 600); Bp = B(43, 600 + (edge(Pr, +1) + 15 - edge(Bp, -1)))
@@ -127,9 +128,9 @@ def scene():
     shots.append(dict(t0=cut, t1=a + L['VT-P01'] + 0.5, card=K + 'protetor_vt.png', trans='cut', push=0.08))
     t = shots[-1]['t1']
     t = say(B(42), 'VT-B08', t)
-    t = say(D(81), 'VT-D05', t)
+    t = say(D(92), 'VT-D05', t)
     t = say(B(40), 'VT-B09', t)
-    t = say(D(80), 'VT-D06', t)
+    t = say(D(93), 'VT-D06', t)
     t = say(B(42), 'VT-B10', t, gap=0.15)
     t = card('chat2_vt.png', t, 2.8, 'sfx_ping.wav')
     # Paçoca's last line on the drawing of him on the towel in sunglasses, talking, held 2 s
