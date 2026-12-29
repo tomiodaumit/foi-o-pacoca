@@ -129,7 +129,7 @@ def scene():
     t = shots[-1]['t1']
     t = say(C(91, '_n'), 'NN-C05', t)
     t = say(N(53), 'NN-N06', t)
-    t = say(C(90), 'NN-C06', t, gap=0.2)
+    t = say(C(93, '_w'), 'NN-C06', t, gap=0.2)
     t = card('pix_nn.png', t, 3.8, 'sfx_ping.wav')
     t = say(N(53), 'NN-N07', t)
     t = say(C(91, '_n'), 'NN-C07', t, look=[(0.5, '_c')])
