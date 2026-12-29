@@ -47,7 +47,10 @@ def scene():
     NE = {50: 'dreamy', 51: 'shock', 52: 'point', 53: 'sad'}
     CE = {90: 'ring', 91: 'crossed', 92: 'facepalm', 93: 'stop'}
     N = lambda p, x=NX: W('neidew', p, NE[p], x, 1500, 800, 50, NE[50], shadow=(250, 24))
-    C = lambda p, x=CX: W('maew', p, CE[p], x, 1500, 800, 91, CE[91], shadow=(250, 24))
+    # pose 91 gaze versions (v3, user 2026-12-28 "Claudia is always looking to her left… add eye movements"): '' = the drawing's
+    # side-eye to screen right, '_n' = at Neide (screen left), '_c' = at camera; blink frame crossed_b (mae_namorado_look*.png)
+    C = lambda p, g='', x=CX: W('maew', p, CE[p] + g, x, 1500, 800, 91, CE[91], shadow=(250, 24),
+                                blink='crossed_b' if p == 91 else None)
     P = lambda pose, e, x=PX: fit('pac', pose, e, x, 1600, 380, 0, shadow=(240, 26), blink='blink')
 
     def hx(ch):
@@ -81,11 +84,20 @@ def scene():
         audio.append((A + key + '.wav', at, 0, None, 1.0))
         return (ch, key, at, 0.0, L[key])
 
-    def say(ch, key, t, gap=0.06, tail=0.08, z=1.75, dx=0, **kw):
-        a = t + gap; x = min(max(hx_face(ch) + dx, 540 / z), 944 - 540 / z)
-        shots.append(dict(t0=t, t1=a + L[key] + tail, set=SOFA, cam=(x, frame_y(ch, z), z), trans=kw.pop('trans', 'dissolve'),
-                          chars=[ch], talk=[line(ch, key, a)], **kw))
-        return shots[-1]['t1']
+    def say(ch, key, t, gap=0.06, tail=0.08, z=1.75, dx=0, look=None, **kw):
+        a = t + gap; x = min(max(hx_face(ch) + dx, 540 / z), 944 - 540 / z); end = a + L[key] + tail
+        cam = (x, frame_y(ch, z), z); tr = kw.pop('trans', 'dissolve'); tk = line(ch, key, a)
+        if not look:
+            shots.append(dict(t0=t, t1=end, set=SOFA, cam=cam, trans=tr, chars=[ch], talk=[tk], **kw))
+            return end
+        # eye movement mid-line: same framing, the drawing swaps to another gaze version at `frac` of the line
+        segs = [(t, None)] + [(a + f * L[key], g) for f, g in look]
+        for i, (t0, g) in enumerate(segs):
+            c = ch if g is None else C(91, g)
+            t1 = segs[i + 1][0] if i + 1 < len(segs) else end
+            shots.append(dict(t0=t0, t1=t1, set=SOFA, cam=cam, trans=tr if i == 0 else 'cut', chars=[c],
+                              talk=[(c, key, a, 0.0, L[key])], **kw))
+        return end
 
     def card(name, t, d, sfx=None):
         shots.append(dict(t0=t, t1=t + d, card=K + name, trans='cut', push=0.06))
@@ -94,13 +106,13 @@ def scene():
 
     # Neide on the sofa, in love (slow push, no snap)
     t = say(N(50), 'NN-N01', 0.0, gap=0.1, trans=None, push=0.16, z=1.5)
-    t = say(C(91), 'NN-C01', t)
+    t = say(C(91, '_n'), 'NN-C01', t, look=[(0.55, '_c')])
     t = say(N(50), 'NN-N02', t)
-    t = say(C(91), 'NN-C02', t)
+    t = say(C(91, '_c'), 'NN-C02', t)
     t = say(N(53), 'NN-N03', t)
-    t = say(C(91), 'NN-C03', t)
+    t = say(C(91), 'NN-C03', t, look=[(0.4, '_n')])
     t = say(N(51), 'NN-N04', t, gap=0.15)
-    t = say(C(91), 'NN-C04', t)
+    t = say(C(91, '_c'), 'NN-C04', t, look=[(0.5, '_n')])
     # N05 "Foi o Paçoca!": ONE pulled-back shot, Neide on the sofa pointing DOWN-LEFT at Paçoca on the floor, finger short of him
     Pr = fit('pac', 0, 'unimpressed', 190, 1640, 350, 0, shadow=(240, 26), blink='blink')
     Np = N(52, 600); Np = N(52, 600 + (edge(Pr, +1) + 15 - edge(Np, -1)))
@@ -115,12 +127,12 @@ def scene():
     shots.append(dict(t0=t, t1=cut, set=SOFA, cam=MED, trans='dissolve', push=0.05, chars=[pu], talk=[line(pu, 'NN-P01', a)]))
     shots.append(dict(t0=cut, t1=a + L['NN-P01'] + 0.5, card=K + 'valdir_nn.png', trans='cut', push=0.08))
     t = shots[-1]['t1']
-    t = say(C(91), 'NN-C05', t)
+    t = say(C(91, '_n'), 'NN-C05', t)
     t = say(N(53), 'NN-N06', t)
     t = say(C(90), 'NN-C06', t, gap=0.2)
     t = card('pix_nn.png', t, 3.8, 'sfx_ping.wav')
     t = say(N(53), 'NN-N07', t)
-    t = say(C(91), 'NN-C07', t)
+    t = say(C(91, '_n'), 'NN-C07', t, look=[(0.5, '_c')])
     t = say(N(50), 'NN-N08', t, gap=0.2)
     t = say(C(92), 'NN-C08', t, gap=0.2)
     # Paçoca's last line on the drawing of him on the sofa hugging Valdir's loafer, talking, held 2 s
